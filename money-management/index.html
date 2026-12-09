@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#12163a">
+<meta name="theme-color" content="#1b1240">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -359,18 +359,88 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 /* Sideways scroll for wide content inside cards on phones */
 @media(max-width:767.98px){.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}}
 .app-sidebar{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* ==== Refresh: logo, sidebar, stat cards, clock, splash ==== */
+.mm-logo{width:1.6em;height:1.6em;flex:none;display:inline-block;vertical-align:middle;border-radius:.42em;box-shadow:0 6px 18px rgba(166,75,244,.35)}
+.brand-lg .mm-logo{width:1.45em;height:1.45em;margin-right:.55rem;margin-top:-.15em}
+.sb-brand{gap:.7rem;font-size:1.4rem;white-space:nowrap}
+@media(max-width:767.98px){.sb-brand{font-size:1.15rem}}
+.sb-brand .mm-logo{width:2.1rem;height:2.1rem;border-radius:.6rem;animation:mmLogoIn .6s cubic-bezier(.2,.8,.2,1) both}
+.sb-brand span{background:linear-gradient(90deg,#fff 0,#e9ddff 55%,#ffd2c4 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes mmLogoIn{from{opacity:0;transform:scale(.6) rotate(-12deg)}to{opacity:1;transform:none}}
+
+/* Sidebar: deep aubergine–violet instead of navy */
+:root{--side:#1b1240;--side-ink:#c9bfe8;--side-active:rgba(255,255,255,.1)}
+[data-bs-theme=dark]{--side:#130c2e;--side-ink:#b4a9da;--side-active:rgba(255,255,255,.08)}
+.app-sidebar{background:radial-gradient(120% 60% at 0% 0%,rgba(91,108,255,.35) 0,transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(255,122,89,.22) 0,transparent 60%),linear-gradient(180deg,#24124f 0,#1b1240 45%,#160d33 100%)}
+[data-bs-theme=dark] .app-sidebar{background:radial-gradient(120% 60% at 0% 0%,rgba(91,108,255,.22) 0,transparent 60%),radial-gradient(90% 50% at 100% 100%,rgba(255,122,89,.14) 0,transparent 60%),linear-gradient(180deg,#1a0e3c 0,#130c2e 50%,#0f0a24 100%)}
+.sb-group{color:#9d8fd0;letter-spacing:.04em;text-transform:uppercase;font-size:.7rem}
+.sb-link:hover{background:rgba(255,255,255,.08)}
+.sb-link.active{background:linear-gradient(90deg,rgba(124,108,255,.38),rgba(177,75,255,.16));color:#fff;box-shadow:inset 3px 0 0 #ffb86b,0 6px 18px rgba(20,8,60,.25)}
+.sb-link.active i{color:#ffd08a}
+.sb-foot{border-top-color:rgba(255,255,255,.1);color:#a99cd6}
+.auth-hero{background:radial-gradient(90% 60% at 0% 0%,rgba(91,108,255,.4) 0,transparent 60%),radial-gradient(80% 60% at 100% 100%,rgba(255,122,89,.28) 0,transparent 60%),linear-gradient(160deg,#24124f,#160d33)}
+
+/* Amounts always stay on one line (font shrinks to fit) */
+.stat .val,.acc-card .bal{white-space:nowrap;overflow:hidden;text-overflow:clip;word-break:normal;max-width:100%}
+
+/* Stat cards: glow, gradient edge, shimmer */
+@keyframes mmSheen{0%{transform:translateX(-120%) skewX(-18deg)}100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes mmHue{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes mmFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(-8px,6px)}}
+.stat{overflow:hidden;isolation:isolate;border-left-width:0;border-radius:16px}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--stat,var(--brand)),color-mix(in srgb,var(--stat,var(--brand)) 35%,#b14bff));border-radius:16px 0 0 16px}
+.stat::after{content:"";position:absolute;inset:0 auto 0 0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-120%) skewX(-18deg);pointer-events:none;z-index:1}
+.page-in .stat::after{animation:mmSheen 1.3s cubic-bezier(.3,.6,.2,1) .45s 1}
+@media(hover:hover){.stat:hover::after{animation:mmSheen 1s ease 1}}
+.stat:not(.hero){background:radial-gradient(130% 120% at 100% 0%,color-mix(in srgb,var(--stat,var(--brand)) 20%,transparent) 0,transparent 55%),linear-gradient(140deg,color-mix(in srgb,var(--stat,var(--line)) 9%,var(--surface)) 0,var(--surface) 70%);border-color:color-mix(in srgb,var(--stat,var(--line)) 22%,var(--line))}
+.stat:not(.hero) .lbl::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--stat,var(--brand));box-shadow:0 0 0 4px color-mix(in srgb,var(--stat,var(--brand)) 18%,transparent);flex:none}
+.stat:not(.hero) .val{background:linear-gradient(90deg,color-mix(in srgb,var(--stat,var(--ink)) 80%,var(--ink)),color-mix(in srgb,var(--stat,var(--ink)) 45%,#7c3aed));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat.hero{background:linear-gradient(120deg,#4f5bff,#8b3ff0,#c548d8,#ff7a59,#8b3ff0,#4f5bff);background-size:300% 300%;animation:mmHue 12s ease infinite;box-shadow:0 14px 34px rgba(124,60,240,.35)}
+[data-bs-theme=dark] .stat.hero{background:linear-gradient(120deg,#2c2f8f,#5a2aa8,#8a2f9c,#b0503c,#5a2aa8,#2c2f8f);background-size:300% 300%}
+.stat.hero::before{background:linear-gradient(180deg,#ffe08a,#ff9a6b)}
+.stat.hero .val{color:#fff;text-shadow:0 2px 12px rgba(30,0,80,.35)}
+.stat.hero .lbl::after{content:"";position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 70%);animation:mmFloat 7s ease-in-out infinite;pointer-events:none;z-index:-1}
+@media(hover:hover){.card.stat:hover{transform:translateY(-3px);box-shadow:0 16px 34px color-mix(in srgb,var(--stat,var(--brand)) 22%,transparent)}}
+.acc-card{border-radius:16px}
+.acc-card .bal{background:linear-gradient(90deg,var(--ink),color-mix(in srgb,var(--brand) 70%,#b14bff));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* Live clock */
+@keyframes mmBlink{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes mmSpinSlow{to{transform:rotate(360deg)}}
+.mm-clock{display:flex;align-items:center;gap:.7rem;padding:.45rem .95rem .45rem .5rem;border-radius:14px;position:relative;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,#5b6cff,#b14bff,#ff7a59,#5b6cff) border-box;background-size:100% 100%,300% 300%;border:1.5px solid transparent;animation:mmHue 8s ease infinite;box-shadow:0 8px 22px rgba(124,60,240,.14)}
+.mm-clock-ico{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#5b6cff,#b14bff 55%,#ff7a59);color:#fff;font-size:1.15rem;box-shadow:0 6px 14px rgba(166,75,244,.35)}
+.mm-clock-ico i{animation:mmSpinSlow 12s linear infinite}
+.mm-clock-t{font-family:var(--display);font-weight:600;font-size:1.35rem;line-height:1.05;letter-spacing:.01em;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,#4f5bff,#a64bf4 60%,#ff7a59);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.mm-clock-s{font-size:.8rem;margin-left:.2rem;vertical-align:super;animation:mmBlink 1s steps(1) infinite}
+.mm-clock-ap{font-size:.78rem;margin-left:.3rem;font-family:var(--bs-body-font-family);font-weight:700}
+.mm-clock-d{font-size:.78rem;color:var(--muted);font-weight:600;white-space:nowrap;margin-top:.1rem}
+@media(max-width:767.98px){.page-head .page-actions{width:100%;justify-content:space-between}.mm-clock{flex:1 1 auto;min-width:0}.mm-clock-t{font-size:1.25rem}.mm-clock-d{white-space:normal}}
+
+/* Splash: new logo with glow */
+@keyframes mmLogoPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 8px 20px rgba(166,75,244,.45))}50%{transform:scale(1.07);filter:drop-shadow(0 12px 30px rgba(255,122,89,.5))}}
+.mm-splash-logo{display:flex;animation:mmLogoPulse 1.8s ease-in-out infinite}
+.mm-ring .mm-logo,.mm-splash-logo .mm-logo{position:static;inset:auto;width:78px;height:78px;border-radius:22px;box-shadow:none}
+.mm-ring.sm .mm-splash-logo .mm-logo{width:54px;height:54px}
+#splash{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,#5b6cff 18%,var(--paper)) 0,transparent 45%),radial-gradient(circle at 75% 80%,color-mix(in srgb,#ff7a59 16%,var(--paper)) 0,transparent 45%),radial-gradient(circle at 50% 40%,color-mix(in srgb,#b14bff 20%,var(--paper)) 0,var(--paper) 62%)}
+.mm-splash-t{background:linear-gradient(90deg,#5b6cff,#b14bff,#ff7a59,#b14bff,#5b6cff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mmHue 4s linear infinite}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="mmLgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".52" stop-color="#a64bf4"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
+<linearGradient id="mmLgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#f5a524"/></linearGradient>
+<linearGradient id="mmLgLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#b14bff"/></linearGradient>
+<symbol id="mmLogo" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="url(#mmLgBg)"/><path d="M0 17A17 17 0 0 1 17 0h30a17 17 0 0 1 17 17v6C44 31 20 31 0 23z" fill="#fff" opacity=".14"/><path d="M15 23l24-9.2a3.2 3.2 0 0 1 4.2 2.1L45 22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><rect x="11" y="21" width="42" height="30" rx="7" fill="#fff"/><rect x="37" y="29.5" width="18" height="13" rx="4.5" fill="#efe9ff"/><circle cx="44" cy="36" r="3.4" fill="url(#mmLgGold)"/><path d="M16.5 44.5l6-6 4.5 3.5 7.5-8.5" fill="none" stroke="url(#mmLgLine)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29.6 33.2h5.2v5.2" fill="none" stroke="url(#mmLgLine)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
 
-<div id="splash" role="status" aria-live="polite"><div class="mm-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".45" stop-color="#b14bff"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><linearGradient id="mmG1b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><circle class="arc arc2" cx="60" cy="60" r="40"/></svg><i class="bi bi-wallet2"></i></div><div class="mm-splash-t">Money Manager</div><div class="mm-splash-s">Loading your money<span class="mm-dots"><b>.</b><b>.</b><b>.</b></span></div></div>
+<div id="splash" role="status" aria-live="polite"><div class="mm-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".45" stop-color="#b14bff"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><linearGradient id="mmG1b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><circle class="arc arc2" cx="60" cy="60" r="40"/></svg><span class="mm-splash-logo"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg></span></div><div class="mm-splash-t">Money Manager</div><div class="mm-splash-s">Loading your money<span class="mm-dots"><b>.</b><b>.</b><b>.</b></span></div></div>
 <div id="saver" class="d-none" role="status" aria-live="polite"><div class="saver-card"><div class="mm-ring sm"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".45" stop-color="#b14bff"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><linearGradient id="mmG2b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><path class="chk" d="M38 62 L54 78 L84 44"/></svg></div><div class="saver-t">Saving…</div></div></div>
 
 <!-- ============ AUTH ============ -->
 <div id="authView" class="d-none">
   <div class="auth-wrap">
     <section class="auth-hero">
-      <div class="brand-lg"><i class="bi bi-journal-bookmark-fill"></i>Money Manager</div>
+      <div class="brand-lg"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg>Money Manager</div>
       <div>
         <h1>Know where your money is, and what you are worth.</h1>
         <ul>
@@ -383,7 +453,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
     </section>
     <section class="auth-panel">
       <div class="auth-card">
-        <div class="brand-lg d-lg-none mb-3" style="color:var(--ink)"><i class="bi bi-journal-bookmark-fill" style="color:var(--brand)"></i>Money Manager</div>
+        <div class="brand-lg d-lg-none mb-3" style="color:var(--ink)"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg>Money Manager</div>
         <div id="authAlert"></div>
         <form id="loginForm" class="vstack gap-3" autocomplete="on">
           <div><h2>Welcome back</h2><div class="text-muted2">Sign in to open your dashboard.</div></div>
@@ -422,7 +492,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 <!-- ============ APP ============ -->
 <div id="appView" class="d-none">
   <aside id="sidebar" class="app-sidebar" aria-label="Main navigation">
-    <div class="sb-brand"><i class="bi bi-journal-bookmark-fill"></i>Money Manager</div>
+    <div class="sb-brand"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg><span>Money Manager</span></div>
     <nav class="sb-nav" id="sbNav"></nav>
     <div class="sb-foot" id="sbFoot"></div>
   </aside>
@@ -1887,7 +1957,7 @@ function renderDashboard(root) {
   const dtag = (d, upGood = true) => d === null ? '' : `<span class="${(d >= 0) === upGood ? 'up' : 'down'}"><i class="bi bi-caret-${d >= 0 ? 'up' : 'down'}-fill"></i> ${Math.abs(d).toFixed(0)}%</span> vs ${pr.label}`;
   const alerts = collectAlerts();
   const demoBtn = State.mode === 'demo' ? btn('loadSample', 'Load sample data', 'magic', 'btn-soft') : '';
-  const head = pageHead('Dashboard', `Your money at a glance. Showing <b>${esc(range.label)}</b> (${fdate(range.from)} – ${fdate(range.to)}).`, `${periodControls('dash')}`);
+  const head = pageHead('Dashboard', `Your money at a glance. Showing <b>${esc(range.label)}</b> (${fdate(range.from)} – ${fdate(range.to)}).`, `${clockHTML()}${periodControls('dash')}`);
   const quick = `<div class="d-flex flex-wrap gap-2 mb-3">${btn('addIncome', 'Add Income', 'plus-lg', 'btn-inc')}${btn('addExpense', 'Add Expense', 'plus-lg', 'btn-exp')}${btn('addTransfer', 'Transfer Money', 'arrow-left-right', 'btn-primary')}${btn('addAsset', 'Add Asset', 'gem', 'btn-soft')}${btn('addAccount', 'Add Account', 'wallet2', 'btn-soft')}${btn('addLiability', 'Add Liability', 'credit-card-2-front', 'btn-soft')}${btn('addLoanGiven', 'Give a Loan', 'cash-coin', 'btn-soft')}${btn('addSavings', 'Add Savings', 'piggy-bank', 'btn-soft')}</div>`;
   if (!D.accounts.length) {
     root.innerHTML = head + `<div class="card"><div class="card-b">${emptyBox('wallet2', 'Start with your first account', 'Add where your money lives right now: cash, a bank account, bKash, Wise. Everything else is calculated from there.', `<div class="d-flex gap-2 justify-content-center flex-wrap">${btn('addAccount', 'Add account', 'plus-lg')}${demoBtn}</div>`)}</div></div>`; return;
@@ -2654,6 +2724,34 @@ function countUp(root) {
     el.dataset.cu = String(t0); requestAnimationFrame(step);
   });
 }
+/* ---- One-line amounts: shrink the font until the number fits its card (display only) ---- */
+function fitNums(root = document) {
+  root.querySelectorAll('.stat .val, .acc-card .bal').forEach(el => {
+    el.style.fontSize = '';
+    const w = el.clientWidth; if (!w) return;
+    const base = parseFloat(getComputedStyle(el).fontSize);
+    if (el.scrollWidth > w) el.style.fontSize = Math.max(11, Math.floor(base * w / el.scrollWidth * 0.97 * 10) / 10) + 'px';
+  });
+}
+let _fitT; window.addEventListener('resize', () => { clearTimeout(_fitT); _fitT = setTimeout(() => fitNums(), 120); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitNums());
+
+/* ---- Live clock on the dashboard ---- */
+function clockHTML() {
+  return `<div class="mm-clock" aria-live="off"><div class="mm-clock-ico"><i class="bi bi-clock-history"></i></div><div><div class="mm-clock-t"><span data-ck="hm">--:--</span><span class="mm-clock-s" data-ck="s">00</span><span class="mm-clock-ap" data-ck="ap"></span></div><div class="mm-clock-d" data-ck="d"></div></div></div>`;
+}
+function tickClock() {
+  const box = document.querySelectorAll('.mm-clock'); if (!box.length) return;
+  const n = new Date(), h = n.getHours(), h12 = h % 12 || 12, p2 = v => String(v).padStart(2, '0');
+  const d = n.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  box.forEach(b => {
+    b.querySelector('[data-ck=hm]').textContent = h12 + ':' + p2(n.getMinutes());
+    b.querySelector('[data-ck=s]').textContent = p2(n.getSeconds());
+    b.querySelector('[data-ck=ap]').textContent = h < 12 ? 'AM' : 'PM';
+    b.querySelector('[data-ck=d]').textContent = d;
+  });
+}
+setInterval(tickClock, 1000);
 function route() {
   if (!State.ready) return;
   destroyCharts();
@@ -2666,6 +2764,7 @@ function route() {
   $('#topTitle').textContent = title || 'Money Manager'; ACTIONS.closeSidebar();
   if (route._k !== key) { route._k = key; root.classList.remove('page-in'); void root.offsetWidth; root.classList.add('page-in'); countUp(root); window.scrollTo(0, 0); }
   $$('.bottom-nav [data-bn]').forEach(a => a.classList.toggle('active', a.dataset.bn === name));
+  fitNums(root); tickClock();
 }
 refreshHook = route;
 window.addEventListener('hashchange', route);
