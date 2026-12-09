@@ -342,6 +342,23 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 .note-view-body{white-space:pre-wrap;word-break:break-word;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:.85rem 1rem;font-size:.97rem}
 .note-ref{border:1px solid var(--line);border-left:4px solid var(--trf);border-radius:10px;padding:.7rem .9rem;background:var(--surface)}
 .note-ref table td{background:transparent}
+
+/* ---- Scroll fixes (layout only; no data or logic changes) ---- */
+/* Forms sit between .modal-content and .modal-body, so Bootstrap's scrollable modal clipped them. Make the form a flex column so the body scrolls and the footer (Save) stays visible. */
+.modal-dialog-scrollable .modal-content>form{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;max-height:100%;overflow:hidden}
+.modal-dialog-scrollable .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pan-x}
+.modal-header,.modal-footer{flex-shrink:0}
+.modal{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.modal-fullscreen-sm-down .modal-content{max-height:100%}
+@supports(height:100dvh){@media(max-width:575.98px){.modal-fullscreen-sm-down{height:100dvh}}}
+/* Wide tables inside popups scroll sideways inside the popup body */
+.modal-body{overflow-x:auto}
+/* Long dropdown lists (quick-add menu, filters) scroll instead of running off screen */
+.dropdown-menu{max-height:min(70vh,32rem);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:991.98px){.bn-menu{max-height:calc(100vh - 90px - env(safe-area-inset-bottom));max-height:calc(100dvh - 90px - env(safe-area-inset-bottom))}}
+/* Sideways scroll for wide content inside cards on phones */
+@media(max-width:767.98px){.table-responsive{overflow-x:auto;-webkit-overflow-scrolling:touch}}
+.app-sidebar{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
