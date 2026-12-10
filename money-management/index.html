@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1b1240">
+<meta name="theme-color" content="#0f7a6a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Noto+Sans+Bengali:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Noto+Sans+Bengali:wght@400;600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -423,18 +423,190 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
 .mm-ring.sm .mm-splash-logo .mm-logo{width:54px;height:54px}
 #splash{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,#5b6cff 18%,var(--paper)) 0,transparent 45%),radial-gradient(circle at 75% 80%,color-mix(in srgb,#ff7a59 16%,var(--paper)) 0,transparent 45%),radial-gradient(circle at 50% 40%,color-mix(in srgb,#b14bff 20%,var(--paper)) 0,var(--paper) 62%)}
 .mm-splash-t{background:linear-gradient(90deg,#5b6cff,#b14bff,#ff7a59,#b14bff,#5b6cff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mmHue 4s linear infinite}
+
+/* ==== 2026-12 redesign: soft teal "Personal Hisab" look (visual only — no data or logic changes) ==== */
+:root{
+  --brand:#0f7a6a; --brand-2:#0b6255; --brand-soft:#dcf1ec;
+  --paper:#eef4f3; --surface:#ffffff; --surface-2:#f4f8f7; --ink:#0f1f1c; --muted:#66757a; --line:#e3ebe9; --grid:rgba(15,31,28,.07);
+  --inc:#1e8e4e; --inc-soft:#e1f4e8; --exp:#c8322a; --exp-soft:#fbe6e3; --trf:#b7791f; --trf-soft:#fbf1dd; --warn:#c98712;
+  --side:#0b4a41; --side-ink:#c4e3dc; --side-active:rgba(255,255,255,.12);
+  --teal-grad:linear-gradient(135deg,#127d6c 0%,#0e6a5c 55%,#0b5a4e 100%);
+  --soft-shadow:0 6px 22px rgba(16,64,56,.07),0 1px 2px rgba(16,64,56,.04);
+  --bs-body-font-family:'Hanken Grotesk','Hind Siliguri','Noto Sans Bengali',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --display:'Hanken Grotesk','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;
+}
+[data-bs-theme=dark]{
+  --brand:#3fcfb4; --brand-2:#2fb79e; --brand-soft:#123b35;
+  --paper:#0b1716; --surface:#12221f; --surface-2:#172b27; --ink:#e6f2ef; --muted:#93aaa5; --line:#22403a; --grid:rgba(230,242,239,.08);
+  --inc:#4fd692; --inc-soft:#12382a; --exp:#ff8d7a; --exp-soft:#40201b; --trf:#f2bb5a; --trf-soft:#3b2d10; --warn:#f2b545;
+  --side:#071f1b; --side-ink:#a9cbc4; --side-active:rgba(255,255,255,.08);
+  --teal-grad:linear-gradient(135deg,#0f5f53 0%,#0c4c43 55%,#093d36 100%);
+  --soft-shadow:0 6px 22px rgba(0,0,0,.35);
+}
+html[lang=bn] body{font-family:'Hind Siliguri','Noto Sans Bengali','Hanken Grotesk',system-ui,sans-serif}
+body{background:radial-gradient(120% 50% at 0% 0%,color-mix(in srgb,var(--brand) 9%,var(--paper)) 0,var(--paper) 55%) fixed,var(--paper)}
+
+/* headings: bold sans like the sample */
+.page-head h1{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:2rem}
+.page-head p{font-size:.9rem}
+.card-h h3{font-weight:800;font-size:1.02rem}
+.empty h4,.note-day-h,.auth-card h2,.auth-hero h1,.brand-lg,.mm-splash-t,.modal-title{font-family:var(--display)!important;font-weight:800!important}
+
+/* cards: white, rounded, soft shadow, no hard border */
+.card{border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:22px;box-shadow:var(--soft-shadow)}
+@media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(16,64,56,.11)}}
+.card-h{padding:1.05rem 1.25rem .25rem}.card-b{padding:.85rem 1.25rem 1.25rem}
+
+/* buttons */
+.btn{border-radius:12px;font-weight:700}
+.btn-sm{border-radius:10px}
+.btn-primary{--bs-btn-bg:var(--brand);--bs-btn-border-color:var(--brand);--bs-btn-hover-bg:var(--brand-2);--bs-btn-hover-border-color:var(--brand-2);--bs-btn-active-bg:var(--brand-2);--bs-btn-active-border-color:var(--brand-2);box-shadow:0 6px 16px color-mix(in srgb,var(--brand) 28%,transparent)}
+.btn-soft{background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 8px rgba(16,64,56,.05)}
+.btn-soft:hover{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 35%,var(--line));color:var(--brand)}
+.form-control,.form-select{border-radius:12px}
+.form-check-input:checked{background-color:var(--brand);border-color:var(--brand)}
+.nav-pills .nav-link{border-radius:12px}
+.modal{--bs-modal-border-radius:24px}
+.modal-content{border:0;box-shadow:0 30px 80px rgba(8,40,35,.25)}
+.dropdown-menu{--bs-dropdown-border-radius:16px;border:1px solid var(--line);box-shadow:0 16px 40px rgba(16,64,56,.14);padding:.4rem}
+.dropdown-item{border-radius:10px}
+.dropdown-item:active{background:var(--brand-soft);color:var(--brand)}
+
+/* topbar */
+.topbar{background:color-mix(in srgb,var(--paper) 82%,transparent);border-bottom:0;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.topbar .btn-soft.btn-icon{border-radius:50%;width:40px;height:40px}
+#topTitle{font-weight:800!important}
+
+/* language switch (next to Quick add) */
+.mm-lang{display:inline-flex;align-items:center;padding:3px;border-radius:999px;background:var(--surface);border:1px solid var(--line);box-shadow:0 2px 8px rgba(16,64,56,.06);flex:none}
+.mm-lang button{border:0;background:none;color:var(--muted);font-weight:700;font-size:.82rem;line-height:1;padding:.5rem .7rem;border-radius:999px;min-width:42px;transition:background .18s,color .18s}
+.mm-lang button.on{background:var(--teal-grad);color:#fff;box-shadow:0 4px 10px color-mix(in srgb,var(--brand) 35%,transparent)}
+[data-bs-theme=dark] .mm-lang button.on{color:#fff}
+.mm-lang button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.mm-lang .bn{font-family:'Hind Siliguri','Noto Sans Bengali',sans-serif;font-size:.9rem}
+.auth-lang{display:flex;justify-content:flex-end;margin-bottom:.8rem}
+
+/* sidebar: deep teal */
+.app-sidebar{background:radial-gradient(120% 50% at 0% 0%,rgba(63,207,180,.22) 0,transparent 60%),linear-gradient(180deg,#0d5a4f 0,#0b4a41 45%,#083b34 100%)}
+[data-bs-theme=dark] .app-sidebar{background:linear-gradient(180deg,#0a2f29 0,#071f1b 100%)}
+.sb-brand span{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.sb-group{color:#8fc9bd}
+.sb-link{border-radius:12px}
+.sb-link.active{background:rgba(255,255,255,.14);box-shadow:inset 3px 0 0 #7ef0d3;color:#fff}
+.sb-link.active i{color:#9ff5df}
+.sb-foot{color:#9ccfc4}
+.auth-hero{background:radial-gradient(90% 60% at 0% 0%,rgba(63,207,180,.3) 0,transparent 60%),linear-gradient(160deg,#0f6a5c,#083b34)}
+.auth-hero li i,.brand-lg i{color:#7ef0d3}
+
+/* stat cards: clean white tiles with coloured numbers; hero = teal gradient card */
+.stat{border-radius:22px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;padding:1.05rem 1.15rem}
+.stat::before{display:none}
+.stat:not(.hero){background:var(--surface)}
+.stat:not(.hero) .lbl{color:var(--muted);font-weight:600}
+.stat:not(.hero) .lbl::before{width:9px;height:9px;border-radius:50%;background:var(--stat,var(--brand));box-shadow:0 0 0 4px color-mix(in srgb,var(--stat,var(--brand)) 16%,transparent)}
+.stat:not(.hero) .val{background:none;-webkit-text-fill-color:currentColor;color:var(--stat,var(--ink));font-weight:800}
+.stat .val{font-family:var(--display);font-weight:800;letter-spacing:-.015em}
+.stat.hero{background:var(--teal-grad);animation:none;box-shadow:0 16px 36px color-mix(in srgb,var(--brand) 35%,transparent);border-color:transparent!important}
+[data-bs-theme=dark] .stat.hero{background:var(--teal-grad)}
+.stat.hero::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+.stat.hero .lbl::after{background:radial-gradient(circle,rgba(255,255,255,.16),transparent 70%)}
+.stat.hero .val{text-shadow:none}
+.stat.hero .up{color:#b9f6d6}.stat.hero .down{color:#ffd0c7}
+@media(hover:hover){.card.stat:hover{box-shadow:0 16px 34px rgba(16,64,56,.12)}}
+
+/* quick action tiles (dashboard) */
+.mm-quick{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem!important}
+.mm-quick .btn{display:flex;align-items:center;gap:.6rem;justify-content:flex-start;background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;padding:.65rem .8rem;box-shadow:var(--soft-shadow);font-weight:700;text-align:left;--bs-btn-hover-color:var(--ink)}
+.mm-quick .btn:hover{background:var(--surface);transform:translateY(-2px)}
+.mm-quick .btn i{margin:0!important;width:38px;height:38px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:1.05rem;background:var(--brand-soft);color:var(--brand)}
+.mm-quick .btn-inc i{background:var(--inc-soft);color:var(--inc)}
+.mm-quick .btn-exp i{background:var(--exp-soft);color:var(--exp)}
+.mm-quick .btn-primary i{background:color-mix(in srgb,#14a3b8 16%,var(--surface));color:#0e8a9c}
+.mm-quick .btn[data-act=addLoanGiven] i,.mm-quick .btn[data-act=addLiability] i{background:color-mix(in srgb,#7c5cf0 15%,var(--surface));color:#6d4fe0}
+.mm-quick .btn[data-act=addAsset] i{background:var(--trf-soft);color:var(--trf)}
+@media(max-width:767.98px){
+  .mm-quick{grid-template-columns:repeat(4,1fr);gap:.55rem!important}
+  .mm-quick .btn{flex-direction:column;justify-content:center;text-align:center;gap:.4rem;padding:.75rem .25rem .6rem;font-size:.74rem;line-height:1.15;border-radius:18px;white-space:normal}
+  .mm-quick .btn i{width:46px;height:46px;font-size:1.25rem}
+}
+
+/* lists, pills, icons */
+.ico{border-radius:14px}
+.txn-item{padding:.75rem 0}
+.txn-item .ico{width:44px;height:44px;border-radius:50%}
+.pill{border-radius:999px}
+.alert-strip{border-radius:16px;box-shadow:var(--soft-shadow)}
+.share-bar{height:12px;border-radius:999px;border:0}
+.progress{border-radius:999px;border:0;height:9px}
+.progress-bar{background:var(--teal-grad)}
+.chip{border-radius:999px}
+.tbl thead th{background:var(--surface-2);border-bottom:1px solid var(--line)}
+.tbl tbody tr:hover{background:color-mix(in srgb,var(--brand-soft) 45%,transparent)}
+.card>.table-responsive{border-radius:22px}
+@media(max-width:767.98px){table.rcards tr{border-radius:18px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--soft-shadow);padding:.45rem 0}}
+.insight{padding:.75rem 0}
+.insight i{width:34px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand);margin-top:0;flex:none}
+.insight i.text-inc{background:var(--inc-soft)}.insight i.text-exp{background:var(--exp-soft)}
+
+/* account cards */
+.acc-card{background:var(--surface);border-radius:22px}
+.acc-card .bal{background:none;-webkit-text-fill-color:currentColor;color:var(--ink);font-family:var(--display);font-weight:800}
+.acc-card .ico{width:48px;height:48px;border-radius:16px;font-size:1.25rem}
+.acc-card .ico-brand{background:color-mix(in srgb,#2f5bd3 12%,var(--surface));color:#2747b8}
+[data-bs-theme=dark] .acc-card .ico-brand{color:#9fb4ff}
+
+/* live clock: teal */
+.mm-clock{background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(120deg,#0f7a6a,#3fcfb4,#0f7a6a) border-box;background-size:100% 100%,300% 300%;border-radius:18px;box-shadow:var(--soft-shadow)}
+.mm-clock-ico{background:var(--teal-grad);border-radius:14px;box-shadow:0 6px 14px color-mix(in srgb,var(--brand) 35%,transparent)}
+.mm-clock-t{background:none;-webkit-text-fill-color:currentColor;color:var(--brand);font-family:var(--display);font-weight:800}
+
+/* splash + saver */
+#splash{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,#3fcfb4 18%,var(--paper)) 0,transparent 45%),radial-gradient(circle at 50% 45%,color-mix(in srgb,#0f7a6a 14%,var(--paper)) 0,var(--paper) 62%)}
+.mm-splash-t{background:linear-gradient(90deg,#0f7a6a,#2bb59b,#0f7a6a);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash .mm-ring{filter:drop-shadow(0 10px 26px rgba(15,122,106,.3))}
+.saver-card{border-radius:24px}
+.mm-logo{box-shadow:0 6px 18px rgba(15,122,106,.3)}
+
+/* bottom navigation: floating pill with raised centre "Add" button */
+@media(max-width:991.98px){
+  .bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding-bottom:0;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:30px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 12px 34px rgba(16,64,56,.16);overflow:visible}
+  .bottom-nav>a,.bottom-nav>button{min-height:66px;gap:.25rem}
+  .bottom-nav>a::before{display:none}
+  .bottom-nav>a i,.bottom-nav>button i{width:52px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:14px;transition:background .2s,color .2s}
+  .bottom-nav>a.active{color:var(--brand)}
+  .bottom-nav>a.active i{background:var(--brand-soft);color:var(--brand)}
+  .bottom-nav .dropup{position:relative;justify-content:center}
+  .bottom-nav .bn-add{position:relative;min-height:66px}
+  .bottom-nav .bn-add .bn-add-c{position:absolute;left:50%;top:-24px;transform:translateX(-50%);width:68px;height:68px;border-radius:50%;background:var(--teal-grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 10px 24px color-mix(in srgb,var(--brand) 45%,transparent),0 0 0 6px var(--paper);font-size:.72rem;font-weight:700;line-height:1.1}
+  .bottom-nav .bn-add .bn-add-c i{width:auto;height:auto;background:none!important;box-shadow:none!important;color:#fff!important;font-size:1.6rem;line-height:1}
+  .bn-add[aria-expanded=true] .bn-add-c i{transform:rotate(45deg)}
+  .page{padding-bottom:calc(7rem + env(safe-area-inset-bottom))!important}
+  .bn-menu{bottom:calc(96px + env(safe-area-inset-bottom))!important;border-radius:20px}
+  .fab{bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+@media(min-width:992px){.bn-add-c{display:contents}}
+
+/* phones */
+@media(max-width:767.98px){
+  .page-head h1{font-size:1.75rem}
+  .card{border-radius:20px}
+  .stat{border-radius:20px}
+  .topbar{gap:.45rem}
+  .mm-lang button{padding:.48rem .6rem;min-width:38px}
+}
+@media(max-width:399.98px){.mm-lang button{min-width:34px;padding:.45rem .5rem;font-size:.78rem}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>
-<linearGradient id="mmLgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".52" stop-color="#a64bf4"/><stop offset="1" stop-color="#ff7a59"/></linearGradient>
+<linearGradient id="mmLgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#16947f"/><stop offset=".55" stop-color="#0f7a6a"/><stop offset="1" stop-color="#0a5a4e"/></linearGradient>
 <linearGradient id="mmLgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#f5a524"/></linearGradient>
-<linearGradient id="mmLgLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#b14bff"/></linearGradient>
+<linearGradient id="mmLgLine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0f7a6a"/><stop offset="1" stop-color="#22b394"/></linearGradient>
 <symbol id="mmLogo" viewBox="0 0 64 64"><rect width="64" height="64" rx="17" fill="url(#mmLgBg)"/><path d="M0 17A17 17 0 0 1 17 0h30a17 17 0 0 1 17 17v6C44 31 20 31 0 23z" fill="#fff" opacity=".14"/><path d="M15 23l24-9.2a3.2 3.2 0 0 1 4.2 2.1L45 22" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/><rect x="11" y="21" width="42" height="30" rx="7" fill="#fff"/><rect x="37" y="29.5" width="18" height="13" rx="4.5" fill="#efe9ff"/><circle cx="44" cy="36" r="3.4" fill="url(#mmLgGold)"/><path d="M16.5 44.5l6-6 4.5 3.5 7.5-8.5" fill="none" stroke="url(#mmLgLine)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M29.6 33.2h5.2v5.2" fill="none" stroke="url(#mmLgLine)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 
-<div id="splash" role="status" aria-live="polite"><div class="mm-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".45" stop-color="#b14bff"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><linearGradient id="mmG1b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><circle class="arc arc2" cx="60" cy="60" r="40"/></svg><span class="mm-splash-logo"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg></span></div><div class="mm-splash-t">Money Manager</div><div class="mm-splash-s">Loading your money<span class="mm-dots"><b>.</b><b>.</b><b>.</b></span></div></div>
-<div id="saver" class="d-none" role="status" aria-live="polite"><div class="saver-card"><div class="mm-ring sm"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset=".45" stop-color="#b14bff"/><stop offset="1" stop-color="#ff7a59"/></linearGradient><linearGradient id="mmG2b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><path class="chk" d="M38 62 L54 78 L84 44"/></svg></div><div class="saver-t">Saving…</div></div></div>
+<div id="splash" role="status" aria-live="polite"><div class="mm-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f7a6a"/><stop offset=".5" stop-color="#22b394"/><stop offset="1" stop-color="#7ef0d3"/></linearGradient><linearGradient id="mmG1b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><circle class="arc arc2" cx="60" cy="60" r="40"/></svg><span class="mm-splash-logo"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg></span></div><div class="mm-splash-t">Money Manager</div><div class="mm-splash-s">Loading your money<span class="mm-dots"><b>.</b><b>.</b><b>.</b></span></div></div>
+<div id="saver" class="d-none" role="status" aria-live="polite"><div class="saver-card"><div class="mm-ring sm"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="mmG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f7a6a"/><stop offset=".5" stop-color="#22b394"/><stop offset="1" stop-color="#7ef0d3"/></linearGradient><linearGradient id="mmG2b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#19c37d"/></linearGradient></defs><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/><path class="chk" d="M38 62 L54 78 L84 44"/></svg></div><div class="saver-t">Saving…</div></div></div>
 
 <!-- ============ AUTH ============ -->
 <div id="authView" class="d-none">
@@ -453,6 +625,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
     </section>
     <section class="auth-panel">
       <div class="auth-card">
+        <div class="auth-lang"><div class="mm-lang" role="group" aria-label="Language"><button type="button" data-lang="bn" class="bn" title="বাংলা">বাং</button><button type="button" data-lang="en" title="English">EN</button></div></div>
         <div class="brand-lg d-lg-none mb-3" style="color:var(--ink)"><svg class="mm-logo" viewBox="0 0 64 64" aria-hidden="true"><use href="#mmLogo"/></svg>Money Manager</div>
         <div id="authAlert"></div>
         <form id="loginForm" class="vstack gap-3" autocomplete="on">
@@ -517,9 +690,10 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
             <li><a class="dropdown-item" href="#" data-act="addNote"><i class="bi bi-journal-text me-2"></i>Add note / reminder</a></li>
           </ul>
         </div>
+        <div class="mm-lang" role="group" aria-label="Language"><button type="button" data-lang="bn" class="bn" title="বাংলা">বাং</button><button type="button" data-lang="en" title="English">EN</button></div>
         <button class="btn btn-soft btn-icon" data-act="toggleTheme" aria-label="Toggle dark mode" title="Light / dark mode"><i class="bi bi-moon-stars" id="themeIcon"></i></button>
         <div class="dropdown">
-          <button class="btn btn-soft" data-bs-toggle="dropdown"><i class="bi bi-person-circle me-1"></i><span id="userName" class="d-none d-sm-inline">Account</span></button>
+          <button class="btn btn-soft" data-bs-toggle="dropdown"><i class="bi bi-person-circle me-1"></i><span id="userName" class="d-none d-sm-inline" data-noi18n>Account</span></button>
           <ul class="dropdown-menu dropdown-menu-end">
             <li><div class="dropdown-item-text small text-muted2" id="userEmail"></div></li>
             <li><a class="dropdown-item" href="#/settings/profile">Profile and settings</a></li>
@@ -536,7 +710,7 @@ body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent}
     <a href="#/dashboard" data-bn="dashboard"><i class="bi bi-speedometer2"></i>Home</a>
     <a href="#/transactions" data-bn="transactions"><i class="bi bi-list-ul"></i>Transactions</a>
     <div class="dropup d-flex">
-      <button class="bn-add flex-fill" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Add"><i class="bi bi-plus-lg"></i></button>
+      <button class="bn-add flex-fill" data-bs-toggle="dropdown" data-bs-display="static" aria-label="Add"><span class="bn-add-c"><i class="bi bi-plus-lg"></i><span>Add</span></span></button>
       <ul class="dropdown-menu bn-menu">
         <li><a class="dropdown-item" href="#" data-act="addIncome"><i class="bi bi-arrow-down-left-circle text-inc me-2"></i>Add income</a></li>
         <li><a class="dropdown-item" href="#" data-act="addExpense"><i class="bi bi-arrow-up-right-circle text-exp me-2"></i>Add expense</a></li>
@@ -579,8 +753,8 @@ const SAVINGS_TYPES = ['Committee (Samity)', 'DPS / Bank Scheme', 'Chit Fund', '
 const ASSET_CATS = ['Laptop', 'Mobile', 'Camera', 'Furniture', 'Gold', 'Property', 'Vehicle', 'Investments', 'Other Assets'];
 const FEE_CAT = 'Bank Fees & Interest';
 const FREQS = ['Daily', 'Weekly', 'Monthly', 'Yearly'];
-const PALETTE_L = ['#2b3a9f', '#e08a1e', '#17804e', '#cf3f2e', '#7a4fd0', '#0f9fb0', '#b04a8f', '#7b8194', '#8a6d1f', '#4c8f2b'];
-const PALETTE_D = ['#9aa7ff', '#f2b545', '#4fd692', '#ff8d7a', '#b99bff', '#4fd0e0', '#f08bc9', '#a7adc4', '#d6b45a', '#8fd066'];
+const PALETTE_L = ['#0f7a6a', '#e08a1e', '#2f6fd8', '#cf3f2e', '#7a4fd0', '#0f9fb0', '#b04a8f', '#7b8194', '#8a6d1f', '#4c8f2b'];
+const PALETTE_D = ['#3fcfb4', '#f2b545', '#8fb0ff', '#ff8d7a', '#b99bff', '#4fd0e0', '#f08bc9', '#a7adc4', '#d6b45a', '#8fd066'];
 
 const DEFAULT_EXPENSE_CATS = {
   Personal: { Food: ['Groceries', 'Dining out', 'Snacks'], Transport: ['Fuel', 'Public transport', 'Ride hailing'], Shopping: ['Clothing', 'Household', 'Electronics'], Family: ['Support', 'Children', 'Events'], Education: ['Courses', 'Books', 'Fees'], Medical: ['Doctor', 'Medicine', 'Tests'], Entertainment: ['Movies', 'Subscriptions', 'Outings'], 'Personal Care': ['Grooming', 'Fitness'] },
@@ -1958,7 +2132,7 @@ function renderDashboard(root) {
   const alerts = collectAlerts();
   const demoBtn = State.mode === 'demo' ? btn('loadSample', 'Load sample data', 'magic', 'btn-soft') : '';
   const head = pageHead('Dashboard', `Your money at a glance. Showing <b>${esc(range.label)}</b> (${fdate(range.from)} – ${fdate(range.to)}).`, `${clockHTML()}${periodControls('dash')}`);
-  const quick = `<div class="d-flex flex-wrap gap-2 mb-3">${btn('addIncome', 'Add Income', 'plus-lg', 'btn-inc')}${btn('addExpense', 'Add Expense', 'plus-lg', 'btn-exp')}${btn('addTransfer', 'Transfer Money', 'arrow-left-right', 'btn-primary')}${btn('addAsset', 'Add Asset', 'gem', 'btn-soft')}${btn('addAccount', 'Add Account', 'wallet2', 'btn-soft')}${btn('addLiability', 'Add Liability', 'credit-card-2-front', 'btn-soft')}${btn('addLoanGiven', 'Give a Loan', 'cash-coin', 'btn-soft')}${btn('addSavings', 'Add Savings', 'piggy-bank', 'btn-soft')}</div>`;
+  const quick = `<div class="d-flex flex-wrap gap-2 mb-3 mm-quick">${btn('addIncome', 'Add Income', 'plus-lg', 'btn-inc')}${btn('addExpense', 'Add Expense', 'plus-lg', 'btn-exp')}${btn('addTransfer', 'Transfer Money', 'arrow-left-right', 'btn-primary')}${btn('addAsset', 'Add Asset', 'gem', 'btn-soft')}${btn('addAccount', 'Add Account', 'wallet2', 'btn-soft')}${btn('addLiability', 'Add Liability', 'credit-card-2-front', 'btn-soft')}${btn('addLoanGiven', 'Give a Loan', 'cash-coin', 'btn-soft')}${btn('addSavings', 'Add Savings', 'piggy-bank', 'btn-soft')}</div>`;
   if (!D.accounts.length) {
     root.innerHTML = head + `<div class="card"><div class="card-b">${emptyBox('wallet2', 'Start with your first account', 'Add where your money lives right now: cash, a bank account, bKash, Wise. Everything else is calculated from there.', `<div class="d-flex gap-2 justify-content-center flex-wrap">${btn('addAccount', 'Add account', 'plus-lg')}${demoBtn}</div>`)}</div></div>`; return;
   }
@@ -2856,6 +3030,161 @@ async function boot() {
 window.MM = { UI, assetMoves, State, D, Eng, effectsOf, effectOps, buildIncomeSave, buildExpenseSave, buildTransferSave, buildAssetSave, buildLiabilitySave, buildLoanGivenSave, buildSavingsSave, currentTotals, nw, totalsFor, getRange, prevRange, ledger, Lc, commit, ACTIONS, expectedBalance, budgetStatus, nextOcc, boot, route, dueStatus, loanDueStatus, liabOutstanding, savingsBalance, sha256Hex, buildInsights, growthSeries, trendData, seedDefaults };
 boot();
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker not registered', e)); });
+})();
+</script>
+<script>
+/* ==== Language switch (বাংলা / English) — display only. It changes text on screen, never your saved data. ==== */
+(function () {
+  'use strict';
+  var KEY = 'mm_lang';
+  var DICT = {", total current value:":", মোট বর্তমান মূল্য:","A JSON backup contains all your records and settings. Attachments are not included in Firebase backups. Restoring overwrites records that share an ID.":"JSON ব্যাকআপে আপনার সব রেকর্ড ও সেটিংস থাকে। Firebase ব্যাকআপে সংযুক্ত ফাইল থাকে না। রিস্টোর করলে একই ID-র রেকর্ড নতুনটা দিয়ে বদলে যায়।","A budget for this category already exists. Edit it instead.":"এই ক্যাটাগরির বাজেট আগেই আছে। সেটাই এডিট করুন।","A dated journal of what happens each day. Mark important notes and set a time to be reminded.":"প্রতিদিন কী ঘটল তার তারিখভিত্তিক খাতা। জরুরি নোট চিহ্নিত করুন আর রিমাইন্ডারের সময় দিন।","Account":"অ্যাকাউন্ট","Account added":"অ্যাকাউন্ট যোগ হয়েছে","Account deleted":"অ্যাকাউন্ট মুছে ফেলা হয়েছে","Account name":"অ্যাকাউন্টের নাম","Account not found.":"অ্যাকাউন্ট পাওয়া যায়নি।","Account number / identifier (optional)":"অ্যাকাউন্ট নম্বর / পরিচিতি (ঐচ্ছিক)","Account type":"অ্যাকাউন্টের ধরন","Account updated":"অ্যাকাউন্ট আপডেট হয়েছে","Accounts":"অ্যাকাউন্ট","Across all liabilities":"সব দায় মিলিয়ে","Activate":"চালু করুন","Active":"সক্রিয়","Active (available for new transactions)":"সক্রিয় (নতুন লেনদেনে ব্যবহারযোগ্য)","Add":"যোগ","Add Account":"অ্যাকাউন্ট যোগ","Add Asset":"সম্পদ যোগ","Add Budget":"বাজেট যোগ","Add Expense":"ব্যয় যোগ","Add Income":"আয় যোগ","Add Liability":"দায় যোগ","Add Payable":"দেনা যোগ","Add Receivable":"পাওনা যোগ","Add Recurring":"নিয়মিত লেনদেন যোগ","Add Savings":"সঞ্চয় যোগ","Add a bill you still need to pay.":"যে বিল এখনো দিতে হবে তা যোগ করুন।","Add a money account first (for example Cash or bKash).":"আগে একটি টাকার অ্যাকাউন্ট যোগ করুন (যেমন Cash বা bKash)।","Add a samity, DPS or chit fund, then record a deposit to move money into it. It stays part of your net worth.":"সমিতি, DPS বা চিট ফান্ড যোগ করুন, তারপর জমা দিয়ে টাকা রাখুন। এটি আপনার নিট সম্পদের অংশ থাকে।","Add account":"অ্যাকাউন্ট যোগ","Add an account to see its balance here.":"এখানে ব্যালেন্স দেখতে একটি অ্যাকাউন্ট যোগ করুন।","Add asset":"সম্পদ যোগ","Add budget":"বাজেট যোগ","Add expense":"ব্যয় যোগ","Add income":"আয় যোগ","Add liability":"দায় যোগ","Add loans, credit card balances or money you borrowed.":"ঋণ, ক্রেডিট কার্ডের বকেয়া বা ধার করা টাকা যোগ করুন।","Add money a client still owes you.":"ক্লায়েন্টের কাছে যে টাকা এখনো পাওনা তা যোগ করুন।","Add note":"নোট যোগ","Add note / reminder":"নোট / রিমাইন্ডার যোগ","Add recurring":"নিয়মিত লেনদেন যোগ","Add recurring transaction":"নিয়মিত লেনদেন যোগ","Add sample accounts and transactions to this demo? Your current demo entries stay.":"এই ডেমোতে নমুনা অ্যাকাউন্ট ও লেনদেন যোগ করবেন? বর্তমান ডেমো এন্ট্রিগুলো থাকবে।","Add sample data":"নমুনা ডেটা যোগ","Add savings / committee":"সঞ্চয় / কমিটি যোগ","Add where your money lives right now: cash, a bank account, bKash, Wise. Everything else is calculated from there.":"আপনার টাকা এখন কোথায় আছে তা যোগ করুন: নগদ, ব্যাংক, bKash, Wise। বাকি সব হিসাব সেখান থেকেই হবে।","Add your first note":"প্রথম নোট যোগ করুন","Add your internet bill, hosting, rent or a monthly client payment.":"ইন্টারনেট বিল, হোস্টিং, ভাড়া বা মাসিক ক্লায়েন্ট পেমেন্ট যোগ করুন।","Added. Now record a deposit to move money into it.":"যোগ হয়েছে। এখন জমা দিয়ে এতে টাকা রাখুন।","Affiliate Income":"অ্যাফিলিয়েট আয়","Alert at (% spent)":"সতর্কতা (% খরচ হলে)","All":"সব","All Time":"সব সময়","All Transactions":"সব লেনদেন","All account balances match your transaction history.":"সব অ্যাকাউন্টের ব্যালেন্স লেনদেনের হিসাবের সাথে মিলেছে।","All accounts":"সব অ্যাকাউন্ট","All categories":"সব ক্যাটাগরি","All dates":"সব তারিখ","All notes":"সব নোট","All time":"সব সময়","All transactions":"সব লেনদেন","All transactions CSV":"সব লেনদেন CSV","All types":"সব ধরন","Allow negative account balances everywhere":"সব অ্যাকাউন্টে নেগেটিভ ব্যালেন্স চলবে","Allow negative balance (overdraft / credit card)":"নেগেটিভ ব্যালেন্স চলবে (ওভারড্রাফট / ক্রেডিট কার্ড)","Already created.":"আগেই তৈরি হয়েছে।","Already fully paid.":"আগেই পুরো পরিশোধ হয়েছে।","Amount":"পরিমাণ","Amount (BDT)":"পরিমাণ (BDT)","Amount given":"দেওয়া পরিমাণ","Amount in account currency":"অ্যাকাউন্টের মুদ্রায় পরিমাণ","Amount received":"প্রাপ্ত পরিমাণ","Amount sent":"পাঠানো পরিমাণ","An account with this email already exists. Try logging in.":"এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করে দেখুন।","Annual plan":"বার্ষিক প্ল্যান","Any group":"যেকোনো গ্রুপ","Any method":"যেকোনো মাধ্যম","Any status":"যেকোনো অবস্থা","Asset":"সম্পদ","Asset added":"সম্পদ যোগ হয়েছে","Asset category":"সম্পদের ক্যাটাগরি","Asset deleted":"সম্পদ মুছে ফেলা হয়েছে","Asset money (return / sale / purchase)":"সম্পদের টাকা (ফেরত / বিক্রি / ক্রয়)","Asset name":"সম্পদের নাম","Asset sold. Value moved to":"সম্পদ বিক্রি হয়েছে। মূল্য গেছে","Asset updated":"সম্পদ আপডেট হয়েছে","Asset value changes, sale gains, exchange rates and other":"সম্পদের মূল্য পরিবর্তন, বিক্রির লাভ, বিনিময় হার ও অন্যান্য","Asset value updated":"সম্পদের মূল্য আপডেট হয়েছে","Asset:":"সম্পদ:","Assets":"সম্পদ","Assets and debts feed a live net worth, tracked over time in BDT and foreign currencies.":"সম্পদ ও দেনা মিলে লাইভ নিট সম্পদ, টাকা ও বৈদেশিক মুদ্রায় সময়ের সাথে হিসাব।","Assets by category":"ক্যাটাগরি অনুযায়ী সম্পদ","Attachment (image or PDF, up to 600 KB)":"সংযুক্তি (ছবি বা PDF, সর্বোচ্চ 600 KB)","Attachment not found.":"সংযুক্তি পাওয়া যায়নি।","Attachments are limited to 600 KB (images are compressed automatically). Please use a smaller file.":"সংযুক্তি সর্বোচ্চ 600 KB (ছবি নিজে থেকে ছোট হয়)। ছোট ফাইল দিন।","Auto":"অটো","Average per":"গড় প্রতি","BDT value":"টাকায় মূল্য","Back to log in":"লগইনে ফিরুন","Backup and restore":"ব্যাকআপ ও রিস্টোর","Backup restored":"ব্যাকআপ রিস্টোর হয়েছে","Balance":"ব্যালেন্স","Balance (BDT)":"ব্যালেন্স (BDT)","Balance as of date":"নির্দিষ্ট তারিখের ব্যালেন্স","Balance by account":"অ্যাকাউন্ট অনুযায়ী ব্যালেন্স","Balance check":"ব্যালেন্স যাচাই","Balance corrected and saved to history":"ব্যালেন্স ঠিক করে ইতিহাসে রাখা হয়েছে","Balance correction history":"ব্যালেন্স সংশোধনের ইতিহাস","Balances corrected":"ব্যালেন্স ঠিক করা হয়েছে","Bank Account":"ব্যাংক অ্যাকাউন্ট","Bank Fees & Interest":"ব্যাংক চার্জ ও সুদ","Between your accounts, not income or expense":"আপনার অ্যাকাউন্টগুলোর মধ্যে, আয় বা ব্যয় নয়","Bills, subscriptions and regular income. Create them automatically or get a reminder.":"বিল, সাবস্ক্রিপশন ও নিয়মিত আয়। নিজে থেকে তৈরি হবে বা রিমাইন্ডার পাবেন।","Books":"বই","Borrowed Money":"ধার করা টাকা","Browser notifications":"ব্রাউজার নোটিফিকেশন","Browser notifications are blocked for this site. Reminders still show inside the app. To get pop-ups, allow notifications in your browser's site settings.":"এই সাইটে ব্রাউজার নোটিফিকেশন বন্ধ। রিমাইন্ডার অ্যাপের ভেতরে দেখাবে। পপ-আপ পেতে ব্রাউজারের সাইট সেটিংসে নোটিফিকেশন চালু করুন।","Browser notifications are on.":"ব্রাউজার নোটিফিকেশন চালু আছে।","Browser notifications are turned off in this app.":"এই অ্যাপে ব্রাউজার নোটিফিকেশন বন্ধ।","Browser notifications are turned off. Reminders still show inside the app.":"ব্রাউজার নোটিফিকেশন বন্ধ। রিমাইন্ডার অ্যাপের ভেতরে দেখাবে।","Budget alerts":"বাজেট সতর্কতা","Budget deleted":"বাজেট মুছে ফেলা হয়েছে","Budget exceeded":"বাজেট ছাড়িয়ে গেছে","Budget saved":"বাজেট সেভ হয়েছে","Budgets":"বাজেট","Business":"ব্যবসা","Business Income":"ব্যবসার আয়","Business Loan":"ব্যবসায়িক ঋণ","Business Travel":"ব্যবসায়িক ভ্রমণ","By":"দ্বারা","By category":"ক্যাটাগরি অনুযায়ী","By source":"উৎস অনুযায়ী","Camera":"ক্যামেরা","Cancel":"বাতিল","Cancelled":"বাতিল","Cash and bank":"নগদ ও ব্যাংক","Cash by account":"অ্যাকাউন্ট অনুযায়ী নগদ","Cash flow":"নগদ প্রবাহ","Cash flow report":"নগদ প্রবাহ রিপোর্ট","Cash is rebuilt from your transactions, asset values from their value history and liabilities from repayments, so the past follows what you actually recorded.":"নগদ হিসাব হয় লেনদেন থেকে, সম্পদ তার মূল্যের ইতিহাস থেকে আর দায় পরিশোধ থেকে, তাই অতীতের হিসাব আপনার রেকর্ড অনুযায়ীই থাকে।","Cash movement":"নগদ চলাচল","Categories":"ক্যাটাগরি","Category":"ক্যাটাগরি","Category (filter)":"ক্যাটাগরি (ফিল্টার)","Change":"পরিবর্তন","Change (BDT)":"পরিবর্তন (BDT)","Change PIN":"PIN বদলান","Check balances":"ব্যালেন্স যাচাই","Children":"সন্তান","Chit Fund":"চিট ফান্ড","Choose a PIN with at least 4 digits.":"কমপক্ষে ৪ অঙ্কের PIN দিন।","Choose a password with at least 6 characters.":"কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।","Choose a reminder time in the future.":"ভবিষ্যতের একটি রিমাইন্ডার সময় দিন।","Choose an expense category.":"একটি ব্যয়ের ক্যাটাগরি বাছুন।","Choose an income source.":"একটি আয়ের উৎস বাছুন।","Choose the account that received the money.":"যে অ্যাকাউন্টে টাকা এসেছে সেটি বাছুন।","Choose this if you borrowed cash: the account balance goes up and the debt goes up, so net worth stays the same.":"নগদ ধার নিলে এটি বাছুন: অ্যাকাউন্টের ব্যালেন্স ও দেনা দুটোই বাড়ে, তাই নিট সম্পদ একই থাকে।","Choose two different accounts.":"দুটি আলাদা অ্যাকাউন্ট বাছুন।","Clear filters":"ফিল্টার মুছুন","Client":"ক্লায়েন্ট","Client / company":"ক্লায়েন্ট / কোম্পানি","Client / vendor":"ক্লায়েন্ট / বিক্রেতা","Close":"বন্ধ","Closing balance":"সমাপনী ব্যালেন্স","Closing minus opening":"সমাপনী বিয়োগ প্রারম্ভিক","Clothing":"পোশাক","Committee (Samity)":"কমিটি (সমিতি)","Confirm":"নিশ্চিত করুন","Confirm PIN":"PIN নিশ্চিত করুন","Confirms this change is really from you.":"নিশ্চিত করে যে পরিবর্তনটি আপনিই করছেন।","Consulting":"কনসাল্টিং","Copy rules":"রুলস কপি","Correct balance":"ব্যালেন্স ঠিক করুন","Correct balance —":"ব্যালেন্স ঠিক করুন —","Cost":"খরচ","Could not auto-create:":"নিজে থেকে তৈরি করা যায়নি:","Could not create default categories:":"ডিফল্ট ক্যাটাগরি তৈরি করা যায়নি:","Could not load Firebase:":"Firebase লোড হয়নি:","Could not load settings:":"সেটিংস লোড হয়নি:","Could not open the attachment:":"সংযুক্তি খোলা যায়নি:","Could not save demo data (browser storage is full).":"ডেমো ডেটা সেভ হয়নি (ব্রাউজারের জায়গা পূর্ণ)।","Could not show a notification:":"নোটিফিকেশন দেখানো যায়নি:","Courses":"কোর্স","Create account":"অ্যাকাউন্ট তৈরি","Create an account":"নতুন অ্যাকাউন্ট খুলুন","Create future expenses automatically":"ভবিষ্যতের ব্যয় নিজে থেকে তৈরি হবে","Create now":"এখন তৈরি করুন","Create the transaction automatically when due":"সময় হলে লেনদেন নিজে থেকে তৈরি হবে","Create your account":"আপনার অ্যাকাউন্ট তৈরি করুন","Credit Card":"ক্রেডিট কার্ড","Currency":"মুদ্রা","Current balance (correct it here if it does not match your passbook)":"বর্তমান ব্যালেন্স (পাসবুকের সাথে না মিললে এখানে ঠিক করুন)","Current estimated value (per unit)":"বর্তমান আনুমানিক মূল্য (প্রতি একক)","Current outstanding":"বর্তমান বকেয়া","Current value":"বর্তমান মূল্য","Current value then":"তখনকার মূল্য","Currently held":"বর্তমানে আছে","Custom Date Range":"নির্দিষ্ট তারিখ সীমা","DPS / Bank Scheme":"DPS / ব্যাংক স্কিম","Daily":"দৈনিক","Dark":"ডার্ক","Dashboard":"ড্যাশবোর্ড","Data changed, please retry.":"ডেটা বদলেছে, আবার চেষ্টা করুন।","Date":"তারিখ","Date given":"দেওয়ার তারিখ","Deactivate":"নিষ্ক্রিয় করুন","Debts and money you owe. The outstanding amount reduces your net worth.":"ঋণ ও আপনার দেনা। বকেয়া পরিমাণ নিট সম্পদ কমায়।","Deducted from the sending account and recorded as an expense. The transfer itself is never income or expense.":"পাঠানো অ্যাকাউন্ট থেকে কাটা হয় ও ব্যয় হিসেবে রাখা হয়। ট্রান্সফার নিজে আয় বা ব্যয় নয়।","Default currency for new entries":"নতুন এন্ট্রির ডিফল্ট মুদ্রা","Delete":"মুছুন","Delete account":"অ্যাকাউন্ট মুছুন","Delete asset":"সম্পদ মুছুন","Delete budget":"বাজেট মুছুন","Delete liability":"দায় মুছুন","Delete loan":"ঋণ মুছুন","Delete note":"নোট মুছুন","Delete recurring":"নিয়মিত লেনদেন মুছুন","Delete savings / committee":"সঞ্চয় / কমিটি মুছুন","Delete this budget?":"এই বাজেট মুছবেন?","Delete this note? This cannot be undone.":"এই নোট মুছবেন? এটি আর ফেরানো যাবে না।","Delete this recurring transaction? Transactions already created are kept.":"এই নিয়মিত লেনদেন মুছবেন? আগে তৈরি লেনদেনগুলো থাকবে।","Deleted":"মুছে ফেলা হয়েছে","Demo (browser only)":"ডেমো (শুধু ব্রাউজারে)","Demo data":"ডেমো ডেটা","Demo data lives only in this browser and never touches Firebase.":"ডেমো ডেটা শুধু এই ব্রাউজারে থাকে, Firebase-এ যায় না।","Demo data reset":"ডেমো ডেটা রিসেট হয়েছে","Demo mode: everything here is stored only in this browser and is separate from your Firebase data.":"ডেমো মোড: এখানকার সবকিছু শুধু এই ব্রাউজারে থাকে, আপনার Firebase ডেটা থেকে আলাদা।","Demo user":"ডেমো ইউজার","Deposit":"জমা","Deposit into":"জমা দিন","Deposit recorded":"জমা রেকর্ড হয়েছে","Deposited":"জমা হয়েছে","Description":"বিবরণ","Details":"বিস্তারিত","Dining out":"বাইরে খাওয়া","Disable":"বন্ধ করুন","Doctor":"ডাক্তার","Done":"সম্পন্ন","Done only":"শুধু সম্পন্ন","Download":"ডাউনলোড","Download backup":"ব্যাকআপ ডাউনলোড","Due":"বকেয়া","Due date":"শেষ তারিখ","Due date reminders":"শেষ তারিখের রিমাইন্ডার","Edit":"এডিট","Edit account":"অ্যাকাউন্ট এডিট","Edit asset":"সম্পদ এডিট","Edit budget":"বাজেট এডিট","Edit expense":"ব্যয় এডিট","Edit income":"আয় এডিট","Edit liability":"দায় এডিট","Edit loan given":"দেওয়া ঋণ এডিট","Edit note":"নোট এডিট","Edit recurring transaction":"নিয়মিত লেনদেন এডিট","Edit savings / committee":"সঞ্চয় / কমিটি এডিট","Edit transfer":"ট্রান্সফার এডিট","Effective date":"কার্যকর তারিখ","Electronics":"ইলেকট্রনিক্স","Email":"ইমেইল","Email/password sign-in is not enabled in your Firebase project.":"আপনার Firebase প্রজেক্টে ইমেইল/পাসওয়ার্ড লগইন চালু নেই।","Emergency":"জরুরি","Emergency help":"জরুরি সাহায্য","Employment":"চাকরি","Enable":"চালু করুন","End":"শেষ","End (BDT)":"শেষ (BDT)","End date (optional)":"শেষ তারিখ (ঐচ্ছিক)","Enter a name.":"নাম লিখুন।","Enter a reason for this correction.":"এই সংশোধনের কারণ লিখুন।","Enter a valid email address.":"সঠিক ইমেইল ঠিকানা দিন।","Enter an account name.":"অ্যাকাউন্টের নাম লিখুন।","Enter an amount greater than zero.":"শূন্যের বেশি পরিমাণ লিখুন।","Enter the asset name.":"সম্পদের নাম লিখুন।","Enter the correct balance.":"সঠিক ব্যালেন্স লিখুন।","Enter who this loan is for.":"কাকে ঋণ দিচ্ছেন লিখুন।","Enter your security PIN.":"আপনার সিকিউরিটি PIN দিন।","Entertainment":"বিনোদন","Entry removed":"এন্ট্রি মুছে ফেলা হয়েছে","Erase":"মুছুন","Erase all demo data in this browser?":"এই ব্রাউজারের সব ডেমো ডেটা মুছবেন?","Events":"অনুষ্ঠান","Every record in one Excel workbook, or export a single report from Reports or any transaction list.":"সব রেকর্ড একটি Excel ফাইলে, অথবা রিপোর্ট বা লেনদেন তালিকা থেকে আলাদা রিপোর্ট এক্সপোর্ট করুন।","Every user sees only their own data, protected by Firebase security rules.":"প্রত্যেক ইউজার শুধু নিজের ডেটা দেখেন, Firebase সিকিউরিটি রুলস দিয়ে সুরক্ষিত।","Excel workbook (all data)":"Excel ফাইল (সব ডেটা)","Exchange rate":"বিনিময় হার","Exchange rate (1 unit = ? BDT)":"বিনিময় হার (১ একক = ? টাকা)","Exchange rates saved":"বিনিময় হার সেভ হয়েছে","Exchange rates to BDT":"টাকায় বিনিময় হার","Exchange-rate revaluation and rounding":"বিনিময় হারের পুনর্মূল্যায়ন ও রাউন্ডিং","Exit demo":"ডেমো থেকে বের হন","Expected":"প্রত্যাশিত","Expected date":"প্রত্যাশিত তারিখ","Expected return date":"ফেরতের প্রত্যাশিত তারিখ","Expense":"ব্যয়","Expense added":"ব্যয় যোগ হয়েছে","Expense by account":"অ্যাকাউন্ট অনুযায়ী ব্যয়","Expense by category":"ক্যাটাগরি অনুযায়ী ব্যয়","Expense by sub-category":"সাব-ক্যাটাগরি অনুযায়ী ব্যয়","Expense categories":"ব্যয়ের ক্যাটাগরি","Expense category":"ব্যয়ের ক্যাটাগরি","Expense group":"ব্যয়ের গ্রুপ","Expense report":"ব্যয় রিপোর্ট","Expense this month to date":"এই মাসে আজ পর্যন্ত ব্যয়","Expense updated":"ব্যয় আপডেট হয়েছে","Expenses":"ব্যয়","Expenses in this period will appear here.":"এই সময়ের ব্যয় এখানে দেখাবে।","Export":"এক্সপোর্ট","Export and backup":"এক্সপোর্ট ও ব্যাকআপ","Family":"পরিবার","Fees":"ফি","Filled automatically from the BDT value. Edit it if your account received a different amount.":"টাকার মূল্য থেকে নিজে থেকে বসে। অ্যাকাউন্টে আলাদা পরিমাণ এলে এডিট করুন।","Financial insights":"আর্থিক ইনসাইট","Firebase is not set up yet.":"Firebase এখনো সেটআপ হয়নি।","Firebase setup":"Firebase সেটআপ","Firestore security rules":"Firestore সিকিউরিটি রুলস","First time setup — you will need this PIN for future corrections.":"প্রথমবার সেটআপ — পরের সংশোধনগুলোতে এই PIN লাগবে।","Fitness":"ফিটনেস","Fix balances":"ব্যালেন্স ঠিক করুন","Food":"খাবার","Foreign amounts use the rate in Settings when posted.":"বৈদেশিক পরিমাণ সেটিংসের হার অনুযায়ী হিসাব হয়।","Forgot password?":"পাসওয়ার্ড ভুলে গেছেন?","Freelancing":"ফ্রিল্যান্সিং","Freelancing Tools":"ফ্রিল্যান্সিং টুলস","Frequency":"কতদিন পরপর","From":"থেকে","From account":"যে অ্যাকাউন্ট থেকে","From date":"শুরুর তারিখ","Fuel":"জ্বালানি","Furniture":"আসবাবপত্র","General":"সাধারণ","Give a Loan":"ঋণ দিন","Give a loan":"ঋণ দিন","Given":"দেওয়া হয়েছে","Given from account":"যে অ্যাকাউন্ট থেকে দেওয়া","Gold":"স্বর্ণ","Gold jewellery":"স্বর্ণের গহনা","Google Ads Client":"Google Ads ক্লায়েন্ট","Groceries":"বাজার-সদাই","Grooming":"সাজসজ্জা","Group":"গ্রুপ","Growth":"বৃদ্ধি","History":"ইতিহাস","Home":"হোম","Hosting":"হোস্টিং","Hosting provider":"হোস্টিং প্রোভাইডার","Household":"গৃহস্থালি","How many taka one unit is worth. Used for converting account balances, assets and liabilities in foreign currencies, and as the starting rate in forms. These are starter values, so please update them.":"এক একক সমান কত টাকা। বৈদেশিক মুদ্রার অ্যাকাউন্ট, সম্পদ ও দায় রূপান্তরে এবং ফর্মের শুরুর হার হিসেবে ব্যবহার হয়। এগুলো প্রাথমিক মান, তাই আপডেট করে নিন।","I already have an account":"আমার অ্যাকাউন্ট আছে","If an account exists for that email, a reset link is on its way.":"ঐ ইমেইলে অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হচ্ছে।","Important":"গুরুত্বপূর্ণ","Inactive":"নিষ্ক্রিয়","Income":"আয়","Income added":"আয় যোগ হয়েছে","Income by account":"অ্যাকাউন্ট অনুযায়ী আয়","Income by category":"ক্যাটাগরি অনুযায়ী আয়","Income by source":"উৎস অনুযায়ী আয়","Income categories":"আয়ের ক্যাটাগরি","Income minus expense":"আয় বিয়োগ ব্যয়","Income report":"আয় রিপোর্ট","Income source":"আয়ের উৎস","Income sources":"আয়ের উৎস","Income status":"আয়ের অবস্থা","Income this month to date":"এই মাসে আজ পর্যন্ত আয়","Income updated":"আয় আপডেট হয়েছে","Income vs expense":"আয় বনাম ব্যয়","Income, expenses and transfers kept apart, so moving money between bKash and the bank never inflates your numbers.":"আয়, ব্যয় ও ট্রান্সফার আলাদা থাকে, তাই bKash আর ব্যাংকের মধ্যে টাকা সরালে হিসাব ফুলে ওঠে না।","Insights appear once you have income and expenses recorded for this period.":"এই সময়ের আয় ও ব্যয় রেকর্ড হলে ইনসাইট দেখাবে।","Interest":"সুদ","Internet":"ইন্টারনেট","Internet bill":"ইন্টারনেট বিল","Investments":"বিনিয়োগ","Item":"আইটেম","Know where your money is, and what you are worth.":"জানুন আপনার টাকা কোথায় আছে, আর আপনার মোট সম্পদ কত।","Laptop":"ল্যাপটপ","Last Month":"গত মাস","Last Week":"গত সপ্তাহ","Last Year":"গত বছর","Leave empty if you do not need a notification.":"নোটিফিকেশন না লাগলে খালি রাখুন।","Leave empty to start on the start date.":"শুরুর তারিখ থেকে চালু করতে খালি রাখুন।","Leave equal to the amount given if nothing is repaid yet.":"এখনো কিছু ফেরত না এলে দেওয়া পরিমাণের সমান রাখুন।","Leave equal to the original if nothing is repaid yet.":"এখনো কিছু পরিশোধ না হলে মূল পরিমাণের সমান রাখুন।","Lent out":"ধার দেওয়া","Liabilities":"দায়","Liabilities by type":"ধরন অনুযায়ী দায়","Liability":"দায়","Liability / debt":"দায় / দেনা","Liability added":"দায় যোগ হয়েছে","Liability deleted":"দায় মুছে ফেলা হয়েছে","Liability updated":"দায় আপডেট হয়েছে","Licenses":"লাইসেন্স","Light":"লাইট","Line":"লাইন","Linked to (optional)":"সংযুক্ত (ঐচ্ছিক)","Load sample data":"নমুনা ডেটা লোড","Loading your money":"আপনার হিসাব লোড হচ্ছে","Loan deleted":"ঋণ মুছে ফেলা হয়েছে","Loan given":"দেওয়া ঋণ","Loan interest":"ঋণের সুদ","Loan recorded, amount deducted from the account":"ঋণ রেকর্ড হয়েছে, অ্যাকাউন্ট থেকে টাকা কাটা হয়েছে","Loan updated":"ঋণ আপডেট হয়েছে","Loans Given":"দেওয়া ঋণ","Loans given":"দেওয়া ঋণ","Loans given by person":"ব্যক্তি অনুযায়ী দেওয়া ঋণ","Location":"অবস্থান","Locked because this account has transactions.":"এই অ্যাকাউন্টে লেনদেন আছে বলে লক করা।","Locked because this already has deposits.":"এতে আগেই জমা আছে বলে লক করা।","Log in":"লগইন","Log out":"লগআউট","Manage":"পরিচালনা","Mark as done":"সম্পন্ন চিহ্নিত করুন","Mark as not done":"অসম্পন্ন চিহ্নিত করুন","Mark done":"সম্পন্ন","Mark not done":"অসম্পন্ন","Match device":"ডিভাইসের মতো","Maturity":"মেয়াদপূর্তি","Maturity / expected date (optional)":"মেয়াদপূর্তি / প্রত্যাশিত তারিখ (ঐচ্ছিক)","Max amount (BDT)":"সর্বোচ্চ পরিমাণ (BDT)","Medical":"চিকিৎসা","Medicine":"ওষুধ","Min amount (BDT)":"সর্বনিম্ন পরিমাণ (BDT)","Missed reminder:":"মিস হওয়া রিমাইন্ডার:","Mobile":"মোবাইল","Mode":"মোড","Mode:":"মোড:","Monday":"সোমবার","Money":"টাকা-পয়সা","Money Manager":"মানি ম্যানেজার","Money accounts":"আমার অ্যাকাউন্ট","Money in the account when you start tracking it.":"হিসাব শুরুর সময় অ্যাকাউন্টে যত টাকা ছিল।","Money other people owe you. Receiving a payment creates a real income entry.":"অন্যের কাছে আপনার পাওনা টাকা। টাকা পেলে আসল আয় হিসেবে যোগ হয়।","Money received in":"টাকা এসেছে","Money received in (account)":"টাকা এসেছে (অ্যাকাউন্ট)","Money received into account (optional)":"যে অ্যাকাউন্টে টাকা এসেছে (ঐচ্ছিক)","Money returned":"টাকা ফেরত","Money returned.":"টাকা ফেরত এসেছে।","Money you need to pay. Paying one creates a real expense entry.":"যে টাকা আপনাকে দিতে হবে। পরিশোধ করলে আসল ব্যয় হিসেবে যোগ হয়।","Monthly":"মাসিক","Monthly budget (BDT)":"মাসিক বাজেট (BDT)","More":"আরও","Moved between accounts":"অ্যাকাউন্টের মধ্যে স্থানান্তর","Moves money from the account into the asset. It is not an expense.":"অ্যাকাউন্ট থেকে টাকা সম্পদে যায়। এটি ব্যয় নয়।","Movies":"সিনেমা","Moving money between your own accounts. Transfers are never counted as income or expense.":"নিজের অ্যাকাউন্টগুলোর মধ্যে টাকা সরানো। ট্রান্সফার কখনো আয় বা ব্যয় হিসেবে ধরা হয় না।","Name":"নাম","Neighbour":"প্রতিবেশী","Net Worth":"নিট সম্পদ","Net cash movement":"নিট নগদ চলাচল","Net worth":"নিট সম্পদ","Net worth at end":"শেষে নিট সম্পদ","Net worth at start":"শুরুতে নিট সম্পদ","Net worth growth":"নিট সম্পদের বৃদ্ধি","Net worth report":"নিট সম্পদ রিপোর্ট","Network problem. Check your connection.":"নেটওয়ার্ক সমস্যা। ইন্টারনেট সংযোগ দেখুন।","New":"নতুন","New PIN":"নতুন PIN","Next":"পরবর্তী","Next due":"পরবর্তী তারিখ","Next due date":"পরবর্তী শেষ তারিখ","No account uses this email.":"এই ইমেইলে কোনো অ্যাকাউন্ট নেই।","No accounts yet":"এখনো কোনো অ্যাকাউন্ট নেই","No assets here":"এখানে কোনো সম্পদ নেই","No categories.":"কোনো ক্যাটাগরি নেই।","No data":"কোনো ডেটা নেই","No data in this period.":"এই সময়ে কোনো ডেটা নেই।","No date":"তারিখ নেই","No details written.":"কোনো বিস্তারিত লেখা নেই।","No expenses yet":"এখনো কোনো ব্যয় নেই","No income sources yet.":"এখনো কোনো আয়ের উৎস নেই।","No liabilities":"কোনো দায় নেই","No loans given":"কোনো ঋণ দেওয়া হয়নি","No notes match":"কোনো নোট মেলেনি","No notes yet":"এখনো কোনো নোট নেই","No payments yet.":"এখনো কোনো পেমেন্ট নেই।","No recurring transactions":"কোনো নিয়মিত লেনদেন নেই","No reference":"কোনো রেফারেন্স নেই","No repayments yet.":"এখনো কোনো পরিশোধ নেই।","No transactions found":"কোনো লেনদেন পাওয়া যায়নি","Normal":"সাধারণ","Not added to any account":"কোনো অ্যাকাউন্টে যোগ হয়নি","Not paid from a tracked account":"হিসাবের কোনো অ্যাকাউন্ট থেকে দেওয়া হয়নি","Not saved. Please correct the quantity or prices.":"সেভ হয়নি। পরিমাণ বা দাম ঠিক করুন।","Not set yet":"এখনো সেট করা হয়নি","Note":"নোট","Note date":"নোটের তারিখ","Note deleted":"নোট মুছে ফেলা হয়েছে","Note saved":"নোট সেভ হয়েছে","Notes":"নোট","Notes & reminders":"নোট ও রিমাইন্ডার","Notes today":"আজকের নোট","Nothing here":"এখানে কিছু নেই","Nothing kept elsewhere yet":"অন্য কোথাও এখনো কিছু রাখা নেই","Nothing recorded in this period.":"এই সময়ে কিছু রেকর্ড হয়নি।","Nothing recorded yet":"এখনো কিছু রেকর্ড হয়নি","Nothing recorded yet.":"এখনো কিছু রেকর্ড হয়নি।","Nothing recorded.":"কিছু রেকর্ড হয়নি।","Nothing to export yet.":"এক্সপোর্ট করার মতো কিছু নেই।","Nothing to withdraw yet.":"তোলার মতো কিছু নেই।","Notification":"নোটিফিকেশন","Notification permission was not granted.":"নোটিফিকেশনের অনুমতি দেওয়া হয়নি।","Notifications":"নোটিফিকেশন","Notifications and data":"নোটিফিকেশন ও ডেটা","Notifications were not allowed.":"নোটিফিকেশন অনুমতি পায়নি।","Off by default. You can also allow it for a single account.":"ডিফল্টভাবে বন্ধ। চাইলে একটি অ্যাকাউন্টের জন্য চালু করতে পারেন।","Old":"পুরনো","Only “Received” income changes balances and reports.":"শুধু “প্রাপ্ত” আয় ব্যালেন্স ও রিপোর্টে যোগ হয়।","Open":"খোলা","Open notes":"খোলা নোট","Open only":"শুধু খোলা","Opening balance":"প্রারম্ভিক ব্যালেন্স","Opening date":"শুরুর তারিখ","Original":"মূল","Original amount":"মূল পরিমাণ","Original borrowed":"মূল ধার","Original minus outstanding":"মূল বিয়োগ বকেয়া","Other":"অন্যান্য","Other Assets":"অন্যান্য সম্পদ","Other Debt":"অন্যান্য দেনা","Other Income":"অন্যান্য আয়","Other reference (optional)":"অন্য রেফারেন্স (ঐচ্ছিক)","Outings":"ঘোরাঘুরি","Outstanding":"বকেয়া","Outstanding now":"এখন বকেয়া","Outstanding then":"তখন বকেয়া","Overdue":"মেয়াদোত্তীর্ণ","Overdue receivables, upcoming payables and recurring reminders.":"মেয়াদোত্তীর্ণ পাওনা, আসন্ন দেনা ও নিয়মিত রিমাইন্ডার।","PIN is set":"PIN সেট করা আছে","Paid":"পরিশোধিত","Paid from":"যেখান থেকে দেওয়া","Paid from / account":"যে অ্যাকাউন্ট থেকে দেওয়া","Paid from account (optional)":"যে অ্যাকাউন্ট থেকে দেওয়া (ঐচ্ছিক)","Partially Paid":"আংশিক পরিশোধিত","Passive Income":"প্যাসিভ আয়","Password":"পাসওয়ার্ড","Password reset email sent":"পাসওয়ার্ড রিসেট ইমেইল পাঠানো হয়েছে","Pay a payable":"দেনা পরিশোধ","Payable (money to pay)":"দেনা (দিতে হবে)","Payables":"দেনা","Payee":"প্রাপক","Payment date":"পেমেন্টের তারিখ","Payment method":"পেমেন্ট মাধ্যম","Payment recorded":"পেমেন্ট রেকর্ড হয়েছে","Payment reference":"পেমেন্ট রেফারেন্স","Payment removed":"পেমেন্ট মুছে ফেলা হয়েছে","Pending":"অপেক্ষমাণ","Period":"সময়কাল","Person":"ব্যক্তি","Person / client":"ব্যক্তি / ক্লায়েন্ট","Person / company":"ব্যক্তি / কোম্পানি","Person / organization":"ব্যক্তি / প্রতিষ্ঠান","Personal":"ব্যক্তিগত","Personal Care":"ব্যক্তিগত যত্ন","Personal Loan":"ব্যক্তিগত ঋণ","Personal loan":"ব্যক্তিগত ঋণ","Pick any date to see your balance, assets, liabilities and spending as they stood then.":"যেকোনো তারিখ বাছুন, সেদিনের ব্যালেন্স, সম্পদ, দায় ও খরচ দেখুন।","Planning":"পরিকল্পনা","Please check the numbers":"সংখ্যাগুলো যাচাই করুন","Please confirm":"নিশ্চিত করুন","Previous":"আগের","Principal":"আসল","Priority":"অগ্রাধিকার","Profile":"প্রোফাইল","Profile and settings":"প্রোফাইল ও সেটিংস","Profile saved":"প্রোফাইল সেভ হয়েছে","Property":"জমি-বাড়ি","Public transport":"গণপরিবহন","Purchase date":"ক্রয়ের তারিখ","Purchase price (per unit)":"ক্রয়মূল্য (প্রতি একক)","Purchased":"কেনা হয়েছে","Qty":"পরিমাণ","Quantity (items)":"সংখ্যা (আইটেম)","Quick add":"দ্রুত যোগ","Reason":"কারণ","Reason for this correction":"এই সংশোধনের কারণ","Receivable (money to collect)":"পাওনা (আদায় করতে হবে)","Receivables":"পাওনা","Receive":"গ্রহণ","Receive payment as income":"পেমেন্ট আয় হিসেবে নিন","Received":"প্রাপ্ত","Received into":"যেখানে এসেছে","Received through / account":"যে অ্যাকাউন্টে এসেছে","Recent transactions":"সাম্প্রতিক লেনদেন","Record (grouped by day)":"রেকর্ড (দিন অনুযায়ী)","Record a laptop, gold, property or investments. Buying an asset moves money into it and is not treated as an expense.":"ল্যাপটপ, স্বর্ণ, জমি বা বিনিয়োগ রেকর্ড করুন। সম্পদ কেনা মানে টাকা সম্পদে যাওয়া, এটি ব্যয় নয়।","Record a payment":"পেমেন্ট রেকর্ড করুন","Record a repayment":"পরিশোধ রেকর্ড করুন","Record money you lend to someone. It is deducted from the account right away and is never treated as an expense.":"কাউকে ধার দেওয়া টাকা রেকর্ড করুন। এখনই অ্যাকাউন্ট থেকে কাটা হয়, এটি কখনো ব্যয় নয়।","Recurring":"নিয়মিত","Recurring expense (repeat automatically)":"নিয়মিত ব্যয় (নিজে থেকে পুনরাবৃত্তি)","Recurring transaction saved":"নিয়মিত লেনদেন সেভ হয়েছে","Recurring transactions":"নিয়মিত লেনদেন","Reference:":"রেফারেন্স:","Remaining":"বাকি","Remind me (days before)":"মনে করাবে (কত দিন আগে)","Remind me at (optional)":"কখন মনে করাবে (ঐচ্ছিক)","Reminder:":"রিমাইন্ডার:","Reminders coming":"আসন্ন রিমাইন্ডার","Reminders pop up while this app is open in a browser tab.":"অ্যাপ ব্রাউজারে খোলা থাকলে রিমাইন্ডার পপ-আপ হয়।","Remove current attachment":"বর্তমান সংযুক্তি মুছুন","Remove saved config":"সেভ করা কনফিগ মুছুন","Rent":"ভাড়া","Repaid so far":"এ পর্যন্ত ফেরত","Repayment date":"পরিশোধের তারিখ","Repayment recorded":"পরিশোধ রেকর্ড হয়েছে","Repayment removed":"পরিশোধ মুছে ফেলা হয়েছে","Repeat":"পুনরাবৃত্তি","Report":"রিপোর্ট","Reports":"রিপোর্ট","Reset demo":"ডেমো রিসেট","Reset demo data":"ডেমো ডেটা রিসেট","Reset your password":"পাসওয়ার্ড রিসেট করুন","Restore":"রিস্টোর","Restore backup":"ব্যাকআপ রিস্টোর","Restore failed:":"রিস্টোর ব্যর্থ:","Restore from file":"ফাইল থেকে রিস্টোর","Return date":"ফেরতের তারিখ","Return money":"টাকা ফেরত","Return reversed":"ফেরত বাতিল হয়েছে","Returned":"ফেরত হয়েছে","Ride hailing":"রাইড শেয়ার","Rules copied":"রুলস কপি হয়েছে","Salary":"বেতন","Sale date":"বিক্রির তারিখ","Sale reversed":"বিক্রি বাতিল হয়েছে","Sample data loaded":"নমুনা ডেটা লোড হয়েছে","Saturday":"শনিবার","Save":"সেভ","Save and reload":"সেভ করে রিলোড","Save anyway":"তবুও সেভ করুন","Save transfer":"ট্রান্সফার সেভ","Saved":"সেভ হয়েছে","Saved this month to date":"এই মাসে আজ পর্যন্ত সঞ্চয়","Savings":"সঞ্চয়","Savings & Committees":"সঞ্চয় ও কমিটি","Savings & committees":"সঞ্চয় ও কমিটি","Savings (income minus expense)":"সঞ্চয় (আয় বিয়োগ ব্যয়)","Savings Rate":"সঞ্চয়ের হার","Saving…":"সেভ হচ্ছে…","Scheduled":"নির্ধারিত","Search":"খুঁজুন","Search and filter everything you have recorded.":"যা রেকর্ড করেছেন সব খুঁজুন ও ফিল্টার করুন।","Search notes, topics, tags, dates":"নোট, বিষয়, ট্যাগ, তারিখ খুঁজুন","Security":"নিরাপত্তা","Security PIN":"সিকিউরিটি PIN","Security PIN saved":"সিকিউরিটি PIN সেভ হয়েছে","See all":"সব দেখুন","Select account…":"অ্যাকাউন্ট বাছুন…","Select category…":"ক্যাটাগরি বাছুন…","Select record…":"রেকর্ড বাছুন…","Select source…":"উৎস বাছুন…","Select the account that received the money.":"যে অ্যাকাউন্টে টাকা এসেছে সেটি বাছুন।","Select the text and copy it manually.":"লেখাটি সিলেক্ট করে নিজে কপি করুন।","Selected Period":"বাছাই করা সময়","Select…":"বাছুন…","Sell asset":"সম্পদ বিক্রি","Send reset link":"রিসেট লিংক পাঠান","Send test":"টেস্ট পাঠান","Separate with commas. You can search and filter by these later.":"কমা দিয়ে আলাদা করুন। পরে এগুলো দিয়ে খুঁজতে ও ফিল্টার করতে পারবেন।","Service Income":"সার্ভিস আয়","Set PIN":"PIN সেট করুন","Set a PIN":"একটি PIN সেট করুন","Set a monthly limit per category and watch how much is left.":"প্রতি ক্যাটাগরিতে মাসিক সীমা দিন আর কত বাকি তা দেখুন।","Settings":"সেটিংস","Setup checklist":"সেটআপ চেকলিস্ট","Share":"শেয়ার","Show":"দেখান","Show a warning on the dashboard when spending reaches the alert level.":"খরচ সতর্কতার সীমায় পৌঁছালে ড্যাশবোর্ডে সতর্কতা দেখাবে।","Shows alerts as a system notification when you open the app.":"অ্যাপ খুললে সতর্কতা সিস্টেম নোটিফিকেশনে দেখায়।","Sign in to open your dashboard.":"ড্যাশবোর্ড খুলতে লগইন করুন।","Smartphone":"স্মার্টফোন","Snacks":"নাস্তা","Snooze 1h":"১ ঘণ্টা পরে","Sold":"বিক্রি হয়েছে","Sold / Returned":"বিক্রি / ফেরত","Sold for":"বিক্রয়মূল্য","Spending without a budget":"বাজেট ছাড়া খরচ","Spent":"খরচ হয়েছে","Start":"শুরু","Start (BDT)":"শুরু (BDT)","Start date":"শুরুর তারিখ","Start with your first account":"প্রথম অ্যাকাউন্ট দিয়ে শুরু করুন","Status":"অবস্থা","Status is worked out automatically: Pending, Partially Paid, Paid or Overdue.":"অবস্থা নিজে থেকে ঠিক হয়: অপেক্ষমাণ, আংশিক পরিশোধিত, পরিশোধিত বা মেয়াদোত্তীর্ণ।","Still open":"এখনো খোলা","Still to collect":"এখনো আদায় বাকি","Sub-categories (one per line)":"সাব-ক্যাটাগরি (প্রতি লাইনে একটি)","Sub-category":"সাব-ক্যাটাগরি","Subscriptions":"সাবস্ক্রিপশন","Sunday":"রবিবার","Supplies":"সরঞ্জাম","Support":"সহায়তা","Tag":"ট্যাগ","Tags / topics":"ট্যাগ / বিষয়","Test notification. Your reminders will look like this.":"টেস্ট নোটিফিকেশন। আপনার রিমাইন্ডার এমন দেখাবে।","Tests":"টেস্ট","That PIN is not correct.":"PIN সঠিক নয়।","That date is in the future, so this shows today's position instead.":"তারিখটি ভবিষ্যতের, তাই আজকের অবস্থা দেখানো হচ্ছে।","The Excel library could not be loaded.":"Excel লাইব্রেরি লোড হয়নি।","The Excel library could not be loaded. Check your internet connection.":"Excel লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।","The PDF library could not be loaded. Check your internet connection.":"PDF লাইব্রেরি লোড হয়নি। ইন্টারনেট সংযোগ দেখুন।","The PIN and confirmation do not match.":"PIN ও নিশ্চিতকরণ মেলেনি।","The amount is deducted from the account you choose now. It is not an expense.":"যে অ্যাকাউন্ট বাছবেন সেখান থেকে এখনই কাটা হবে। এটি ব্যয় নয়।","The amount is deducted from this account now. It is not an expense.":"এই অ্যাকাউন্ট থেকে এখনই কাটা হবে। এটি ব্যয় নয়।","The amount is removed from the account balance.":"পরিমাণটি অ্যাকাউন্টের ব্যালেন্স থেকে বাদ যাবে।","The amount is returned to the account balance.":"পরিমাণটি অ্যাকাউন্টের ব্যালেন্সে ফেরত যাবে।","The config needs at least apiKey and projectId.":"কনফিগে অন্তত apiKey ও projectId লাগবে।","The email or password is not correct.":"ইমেইল বা পাসওয়ার্ড সঠিক নয়।","The image is still too large after compression. Please use a smaller one.":"ছোট করার পরও ছবিটি বড়। ছোট ছবি দিন।","The linked payable no longer exists.":"সংযুক্ত দেনাটি আর নেই।","The linked receivable no longer exists.":"সংযুক্ত পাওনাটি আর নেই।","The money is moved back to the sending account.":"টাকা পাঠানো অ্যাকাউন্টে ফেরত যাবে।","The password is not correct.":"পাসওয়ার্ড সঠিক নয়।","The two passwords do not match.":"দুটি পাসওয়ার্ড মেলেনি।","Theme":"থিম","These accounts do not match the balance calculated from their transactions:":"এই অ্যাকাউন্টগুলোর ব্যালেন্স লেনদেনের হিসাবের সাথে মেলেনি:","Things you own. Current estimated value feeds your total assets and net worth.":"আপনার মালিকানার জিনিস। বর্তমান আনুমানিক মূল্য মোট সম্পদ ও নিট সম্পদে যোগ হয়।","This Month":"এই মাস","This Week":"এই সপ্তাহ","This Year":"এই বছর","This account has transactions. Deactivate it instead of deleting it.":"এই অ্যাকাউন্টে লেনদেন আছে। মুছে না ফেলে নিষ্ক্রিয় করুন।","This browser does not support notifications.":"এই ব্রাউজার নোটিফিকেশন সাপোর্ট করে না।","This expense was created by a recurring transaction. Manage the schedule under Planning → Recurring.":"এই ব্যয় একটি নিয়মিত লেনদেন থেকে তৈরি। সময়সূচি পরিকল্পনা → নিয়মিত থেকে পরিচালনা করুন।","This expense will be linked to a payable and reduce what you still owe.":"এই ব্যয় একটি দেনার সাথে যুক্ত হবে ও বাকি দেনা কমাবে।","This income will be linked to a receivable and reduce what is still owed.":"এই আয় একটি পাওনার সাথে যুক্ত হবে ও বাকি পাওনা কমাবে।","This is money you lent from your own account. It is deducted now and is not an expense. When it is repaid, choose the account that receives it, it is added back there and is never counted as income.":"এটি আপনার অ্যাকাউন্ট থেকে ধার দেওয়া টাকা। এখনই কাটা হয়, এটি ব্যয় নয়। ফেরত এলে যে অ্যাকাউন্টে আসবে সেটি বাছুন, সেখানে যোগ হবে এবং কখনো আয় ধরা হবে না।","This is not a Money Manager backup file.":"এটি মানি ম্যানেজারের ব্যাকআপ ফাইল নয়।","This item has linked payments. Delete those transactions first.":"এই আইটেমের সাথে পেমেন্ট যুক্ত আছে। আগে সেই লেনদেনগুলো মুছুন।","This name already exists.":"এই নাম আগেই আছে।","This only creates the record, no money moves yet. Use “Deposit” afterwards to send money into it from an account.":"এটি শুধু রেকর্ড তৈরি করে, এখনো টাকা সরে না। পরে “জমা” দিয়ে অ্যাকাউন্ট থেকে টাকা রাখুন।","Time added":"যোগ করার সময়","Title":"শিরোনাম","To":"পর্যন্ত","To account":"যে অ্যাকাউন্টে","To be repaid":"ফেরত পাওয়া বাকি","To collect":"আদায় বাকি","To date":"শেষ তারিখ","To pay":"দিতে হবে","Today":"আজ","Tomorrow 9 AM":"আগামীকাল সকাল ৯টা","Too many attempts. Wait a moment and try again.":"অনেকবার চেষ্টা হয়েছে। একটু পরে আবার চেষ্টা করুন।","Top expenses that month, to this date":"ঐ মাসে এই তারিখ পর্যন্ত শীর্ষ ব্যয়","Total Assets":"মোট সম্পদ","Total Balance":"মোট ব্যালেন্স","Total Liabilities":"মোট দায়","Total asset value":"মোট সম্পদের মূল্য","Total assets":"মোট সম্পদ","Total balance":"মোট ব্যালেন্স","Total budget":"মোট বাজেট","Total cash":"মোট নগদ","Total change":"মোট পরিবর্তন","Total cost:":"মোট খরচ:","Total expense":"মোট ব্যয়","Total income":"মোট আয়","Total liabilities":"মোট দায়","Transaction":"লেনদেন","Transaction created":"লেনদেন তৈরি হয়েছে","Transaction type":"লেনদেনের ধরন","Transactions":"লেনদেন","Transfer":"ট্রান্সফার","Transfer Money":"ট্রান্সফার","Transfer fee":"ট্রান্সফার ফি","Transfer money":"ট্রান্সফার","Transfer recorded (not counted as income or expense)":"ট্রান্সফার রেকর্ড হয়েছে (আয় বা ব্যয় ধরা হয়নি)","Transfer updated":"ট্রান্সফার আপডেট হয়েছে","Transfers":"ট্রান্সফার","Transfers moved":"ট্রান্সফার হয়েছে","Transport":"যাতায়াত","Try a different word or clear the filters.":"অন্য শব্দ দিন বা ফিল্টার মুছুন।","Try a wider period or clear some filters.":"বড় সময়কাল দিন বা কিছু ফিল্টার মুছুন।","Turn on browser notifications to get a pop-up at your reminder time. Reminders work while this app is open in a browser tab.":"রিমাইন্ডারের সময় পপ-আপ পেতে ব্রাউজার নোটিফিকেশন চালু করুন। অ্যাপ ব্রাউজারে খোলা থাকলে রিমাইন্ডার কাজ করে।","Type":"ধরন","Undo return":"ফেরত বাতিল","Undo sale":"বিক্রি বাতিল","Undo this return? The money will be taken back out of the account and the asset becomes active again.":"এই ফেরত বাতিল করবেন? টাকা অ্যাকাউন্ট থেকে ফিরিয়ে নেওয়া হবে আর সম্পদটি আবার সক্রিয় হবে।","Undo this sale? The money will be taken back from the account and the asset returns to your list.":"এই বিক্রি বাতিল করবেন? টাকা অ্যাকাউন্ট থেকে ফিরিয়ে নেওয়া হবে আর সম্পদটি তালিকায় ফিরবে।","Update value / depreciation":"মূল্য আপডেট / অবচয়","Update value / record depreciation":"মূল্য আপডেট / অবচয় রেকর্ড","Updated":"আপডেট হয়েছে","Urgent":"জরুরি","Urgent / important":"জরুরি / গুরুত্বপূর্ণ","Used for total assets and net worth.":"মোট সম্পদ ও নিট সম্পদে ব্যবহার হয়।","Value":"মূল্য","Vehicle":"যানবাহন","Vendor":"বিক্রেতা","Vendor / person":"বিক্রেতা / ব্যক্তি","View":"দেখুন","View asset":"সম্পদ দেখুন","View transactions":"লেনদেন দেখুন","We will email you a reset link.":"আমরা আপনাকে রিসেট লিংক ইমেইল করব।","Wealth":"সম্পদ-সম্পত্তি","Website Maintenance":"ওয়েবসাইট মেইনটেন্যান্স","Week starts on":"সপ্তাহ শুরু হয়","Weekly":"সাপ্তাহিক","Welcome back":"আবার স্বাগতম","What happened, what to do, symptoms, issue, amount, person…":"কী ঘটেছে, কী করতে হবে, সমস্যা, পরিমাণ, ব্যক্তি…","What moved your net worth":"নিট সম্পদ কেন বদলেছে","Where you spent it":"কোথায় খরচ করেছেন","Where your money is":"আপনার টাকা কোথায় আছে","Where your money is stored right now. Balances update automatically from your transactions.":"আপনার টাকা এখন কোথায় আছে। লেনদেন থেকে ব্যালেন্স নিজে থেকে আপডেট হয়।","With reminder":"রিমাইন্ডারসহ","Withdraw":"তুলুন","Withdraw from":"তুলুন","Withdrawal recorded":"উত্তোলন রেকর্ড হয়েছে","Withdrawn":"তোলা হয়েছে","Workplace Fund":"কর্মস্থলের ফান্ড","Write down what happened today, what to remember, or who owes you money, and set a reminder time if you want a notification.":"আজ কী ঘটল, কী মনে রাখতে হবে বা কে টাকা পাবে লিখে রাখুন, আর চাইলে রিমাইন্ডারের সময় দিন।","Yearly":"বার্ষিক","Yesterday":"গতকাল","You already have an account with this name.":"এই নামে আপনার আগেই অ্যাকাউন্ট আছে।","You are in demo mode. Nothing here is saved to Firebase.":"আপনি ডেমো মোডে আছেন। এখানকার কিছুই Firebase-এ সেভ হয় না।","You need at least two active accounts to transfer money.":"ট্রান্সফার করতে কমপক্ষে দুটি সক্রিয় অ্যাকাউন্ট লাগবে।","Your data is private to your login.":"আপনার ডেটা শুধু আপনার লগইনেই দেখা যায়।","Your data stays in your own Firebase project.":"আপনার ডেটা আপনার নিজের Firebase প্রজেক্টেই থাকে।","Your name":"আপনার নাম","Your net worth today":"আজ আপনার নিট সম্পদ","e.g. Bank loan":"যেমন: ব্যাংক ঋণ","e.g. Internet bill":"যেমন: ইন্টারনেট বিল","e.g. Islami Bank, bKash, Wise":"যেমন: Islami Bank, bKash, Wise","e.g. MacBook Air":"যেমন: MacBook Air","e.g. Rahim to return my money":"যেমন: রহিম টাকা ফেরত দেবে","e.g. Upwork order #123, client name, invoice no.":"যেমন: Upwork অর্ডার #123, ক্লায়েন্টের নাম, ইনভয়েস নং","e.g. Workplace Samity, DPS at Islami Bank":"যেমন: অফিস সমিতি, Islami Bank-এ DPS","loan, client, ads, health":"ঋণ, ক্লায়েন্ট, অ্যাডস, স্বাস্থ্য","per unit":"প্রতি একক","— none —":"— নেই —","Keyword, client, category, amount…":"শব্দ, ক্লায়েন্ট, ক্যাটাগরি, পরিমাণ…","Asset money":"সম্পদের টাকা","Net":"নিট","automatic":"স্বয়ংক্রিয়","Day":"দিন","Week":"সপ্তাহ","Month":"মাস","Year":"বছর","to":"পর্যন্ত","View attachment":"সংযুক্তি দেখুন","Open menu":"মেনু খুলুন","Toggle dark mode":"ডার্ক মোড","Light / dark mode":"লাইট / ডার্ক মোড","Main navigation":"প্রধান মেনু","Quick navigation":"দ্রুত নেভিগেশন","Language":"ভাষা","Excel":"Excel","PDF":"PDF","CSV":"CSV","Print":"প্রিন্ট","Sure?":"নিশ্চিত?","Account balances":"অ্যাকাউন্টের ব্যালেন্স","Balance trend":"ব্যালেন্সের ধারা","Income vs expenses":"আয় বনাম ব্যয়","Opening":"প্রারম্ভিক","Closing":"সমাপনী","Inflow":"আয়প্রবাহ","Outflow":"ব্যয়প্রবাহ","Total":"মোট","Totals":"মোট","Actions":"কাজ","Overview":"সারসংক্ষেপ","Left":"বাকি","Used":"ব্যবহৃত","Budget":"বাজেট","Limit":"সীমা","Progress":"অগ্রগতি","Paid so far":"এ পর্যন্ত পরিশোধ","Payments":"পেমেন্ট","Repayments":"পরিশোধ","Deposits":"জমা","Withdrawals":"উত্তোলন","Held":"জমা আছে","Profit":"লাভ","Loss":"ক্ষতি","Gain":"লাভ","Purchase":"ক্রয়","Sale":"বিক্রি","Return":"ফেরত","Active only":"শুধু সক্রিয়","All assets":"সব সম্পদ","Sold / returned":"বিক্রি / ফেরত","Yes":"হ্যাঁ","No":"না","Your money at a glance. Showing":"এক নজরে আপনার টাকা। দেখানো হচ্ছে","today":"আজ","yesterday":"গতকাল","this week":"এই সপ্তাহে","last week":"গত সপ্তাহে","this month":"এই মাসে","last month":"গত মাসে","this year":"এই বছরে","last year":"গত বছরে","in this period":"এই সময়ে","overall":"সব মিলিয়ে","the day before":"আগের দিন","the previous period":"আগের সময়","Monthly budgets":"মাসিক বাজেট","Add Cash, a bank account, bKash, Wise or anything that holds money.":"নগদ, ব্যাংক অ্যাকাউন্ট, bKash, Wise বা টাকা রাখার যেকোনো জায়গা যোগ করুন।","Add Savings / Committee":"সঞ্চয় / কমিটি যোগ","Add your first income or expense.":"প্রথম আয় বা ব্যয় যোগ করুন।","Added":"যোগ হয়েছে","Assets + lent + savings − liabilities":"সম্পদ + ধার দেওয়া + সঞ্চয় − দায়","Auto-create":"নিজে থেকে তৈরি","Balance corrections you make are recorded here with the reason, the change and who made it.":"আপনার ব্যালেন্স সংশোধনগুলো কারণ, পরিবর্তন ও কে করেছে সহ এখানে রাখা হয়।","Current balance is":"বর্তমান ব্যালেন্স","Current recorded balance is":"রেকর্ড করা বর্তমান ব্যালেন্স","Default budget alert level (%)":"ডিফল্ট বাজেট সতর্কতা (%)","Due in 7 days":"৭ দিনের মধ্যে","Email me a password reset link":"পাসওয়ার্ড রিসেট লিংক ইমেইল করুন","Largest single entry":"সবচেয়ে বড় একক এন্ট্রি","Lent + saved":"ধার + সঞ্চয়","Linked":"সংযুক্ত","Money you keep somewhere else, like a samity/committee, a DPS, or a chit fund. A deposit is deducted from the account you choose, not an expense; a withdrawal is added back and is never counted as income.":"অন্য কোথাও রাখা টাকা, যেমন সমিতি/কমিটি, DPS বা চিট ফান্ড। জমা দিলে বাছাই করা অ্যাকাউন্ট থেকে কাটা হয়, এটি ব্যয় নয়; তুললে আবার যোগ হয়, কখনো আয় ধরা হয় না।","Money you lent from your own accounts. It is deducted right away and is not an expense; repayments are added back to the account you choose and are never counted as income.":"নিজের অ্যাকাউন্ট থেকে ধার দেওয়া টাকা। সাথে সাথে কাটা হয়, এটি ব্যয় নয়; ফেরত এলে বাছাই করা অ্যাকাউন্টে যোগ হয়, কখনো আয় ধরা হয় না।","Negative allowed":"নেগেটিভ চলবে","Net worth on":"নিট সম্পদ, তারিখ","Next expected":"পরবর্তী প্রত্যাশিত","Next maturity":"পরবর্তী মেয়াদপূর্তি","No budgets yet":"এখনো কোনো বাজেট নেই","No expenses":"কোনো ব্যয় নেই","No history yet":"এখনো কোনো ইতিহাস নেই","Nothing was spent that month up to this date.":"ঐ মাসে এই তারিখ পর্যন্ত কিছু খরচ হয়নি।","Of which realized on asset sales:":"এর মধ্যে সম্পদ বিক্রিতে আদায়:","Page":"পৃষ্ঠা","Pick a category, set a monthly amount, and get alerted before you overspend.":"একটি ক্যাটাগরি বাছুন, মাসিক পরিমাণ দিন, বেশি খরচের আগেই সতর্কতা পান।","Realized on sales / returns":"বিক্রি / ফেরতে আদায়","Reminder":"রিমাইন্ডার","Reminder moved to":"রিমাইন্ডার সরানো হয়েছে","Reports and totals are always shown in BDT (৳).":"রিপোর্ট ও মোট সবসময় টাকায় (৳) দেখানো হয়।","Save profile":"প্রোফাইল সেভ","Save rates":"হার সেভ","Saved from income":"আয় থেকে সঞ্চয়","Settled":"নিষ্পত্তি হয়েছে","Something went wrong while drawing this page:":"পৃষ্ঠাটি দেখাতে সমস্যা হয়েছে:","Theme (remembered on this device)":"থিম (এই ডিভাইসে মনে থাকবে)","This record was deleted. It was:":"এই রেকর্ডটি মুছে ফেলা হয়েছে। এটি ছিল:","Top category":"শীর্ষ ক্যাটাগরি","Top source":"শীর্ষ উৎস","Total assets + money in accounts − liabilities. Transfers between your own accounts never change it.":"মোট সম্পদ + অ্যাকাউন্টের টাকা − দায়। নিজের অ্যাকাউন্টের মধ্যে ট্রান্সফারে এটি বদলায় না।","Total deposited":"মোট জমা","Total given out":"মোট দেওয়া","Total purchase cost":"মোট ক্রয়মূল্য","Total withdrawn":"মোট উত্তোলন","Try demo mode (data stays in this browser)":"ডেমো মোড চালান (ডেটা এই ব্রাউজারেই থাকে)","Unrealized gain / loss":"অনাদায়ী লাভ / ক্ষতি","notes shown":"টি নোট দেখানো হচ্ছে","result":"টি ফলাফল","results":"টি ফলাফল","since":"থেকে","until":"পর্যন্ত"};
+  var MON = { Jan: 'জানু', Feb: 'ফেব্রু', Mar: 'মার্চ', Apr: 'এপ্রি', May: 'মে', Jun: 'জুন', Jul: 'জুলাই', Aug: 'আগস্ট', Sep: 'সেপ্টে', Oct: 'অক্টো', Nov: 'নভে', Dec: 'ডিসে' };
+  var MONL = { January: 'জানুয়ারি', February: 'ফেব্রুয়ারি', March: 'মার্চ', April: 'এপ্রিল', May: 'মে', June: 'জুন', July: 'জুলাই', August: 'আগস্ট', September: 'সেপ্টেম্বর', October: 'অক্টোবর', November: 'নভেম্বর', December: 'ডিসেম্বর' };
+  var DAYS = { Sunday: 'রবিবার', Monday: 'সোমবার', Tuesday: 'মঙ্গলবার', Wednesday: 'বুধবার', Thursday: 'বৃহস্পতিবার', Friday: 'শুক্রবার', Saturday: 'শনিবার' };
+  var lang = 'en';
+  try { lang = localStorage.getItem(KEY) === 'bn' ? 'bn' : 'en'; } catch (e) { }
+
+  var has = function (k) { return Object.prototype.hasOwnProperty.call(DICT, k); };
+  function look(s) { return has(s) ? DICT[s] : null; }
+  function dates(s) {
+    if (!/\d/.test(s)) return s;
+    s = s.replace(/\b(January|February|March|April|May|June|July|August|September|October|November|December)\b/g, function (m) { return MONL[m]; });
+    s = s.replace(/\b(Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday)\b/g, function (m) { return DAYS[m]; });
+    s = s.replace(/(\d{1,2}[ \-])(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/g, function (m, a, b) { return a + MON[b]; });
+    s = s.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)([ \-]\d{2,4})/g, function (m, a, b) { return MON[a] + b; });
+    return s;
+  }
+  var t = function (x) { return look(x) || x; };
+  var VS = { 'last month': 'গত মাস', 'last week': 'গত সপ্তাহ', 'last year': 'গত বছর', yesterday: 'গতকাল', 'the day before': 'আগের দিন', 'the previous period': 'আগের সময়' };
+  var v = function (x) { return VS[x] || t(x); };
+  var cnt = function (n, w) { return n + 'টি ' + w; };
+  var PAT = [
+    [/^Page (\d+) of (\d+)$/, function (m) { return 'পৃষ্ঠা ' + m[1] + ' / ' + m[2]; }],
+    [/^(\d+) accounts?$/, function (m) { return cnt(m[1], 'অ্যাকাউন্ট'); }],
+    [/^(\d+) entr(?:y|ies)$/, function (m) { return cnt(m[1], 'এন্ট্রি'); }],
+    [/^(\d+) results?$/, function (m) { return cnt(m[1], 'ফলাফল'); }],
+    [/^(\d+) open$/, function (m) { return cnt(m[1], 'খোলা'); }],
+    [/^(\d+) assets? at current value$/, function (m) { return cnt(m[1], 'সম্পদ, বর্তমান মূল্যে'); }],
+    [/^(\d+) notes? shown$/, function (m) { return cnt(m[1], 'নোট দেখানো হচ্ছে'); }],
+    [/^vs (.+)$/, function (m) { return v(m[1]) + '-এর তুলনায়'; }],
+    [/^Savings ÷ income$/, function () { return 'সঞ্চয় ÷ আয়'; }],
+    [/^No income in this period$/, function () { return 'এই সময়ে কোনো আয় নেই'; }],
+    [/^(\d+) payables? (?:is|are) overdue or due within 7 days, (\S+) in total\.$/, function (m) { return m[1] + 'টি দেনা মেয়াদোত্তীর্ণ বা ৭ দিনের মধ্যে দিতে হবে, মোট ' + m[2] + '।'; }],
+    [/^(\d+) overdue receivables?, (\S+) to collect\.$/, function (m) { return m[1] + 'টি পাওনা মেয়াদোত্তীর্ণ, আদায় বাকি ' + m[2] + '।'; }],
+    [/^(\d+) loans? you gave (?:is|are) overdue for repayment, (\S+) outstanding\.$/, function (m) { return 'আপনার দেওয়া ' + m[1] + 'টি ঋণ ফেরতের সময় পেরিয়েছে, বকেয়া ' + m[2] + '।'; }],
+    [/^(.+) (is due|was due) on (.+)\.$/, function (m) { return m[1] + ' — ' + dates(m[3]) + (m[2] === 'is due' ? ' তারিখে দিতে হবে।' : ' তারিখে দেওয়ার কথা ছিল।'); }],
+    [/^(.+) (matures|matured) on (.+), (\S+) held\.$/, function (m) { return m[1] + ' — ' + dates(m[3]) + (m[2] === 'matures' ? ' তারিখে মেয়াদপূর্ণ হবে' : ' তারিখে মেয়াদপূর্ণ হয়েছে') + ', জমা ' + m[4] + '।'; }],
+    [/^(Income|Expense|Net|Transfers|Asset money) ([-+]?\S*[\d].*)$/, function (m) { return t(m[1]) + ' ' + m[2]; }],
+    [/^(.+), (\d+)% of your money$/, function (m) { return t(m[1]) + ', আপনার টাকার ' + m[2] + '%'; }],
+    [/^Your income (increased|decreased) by (\d+)% compared with (.+)\.$/, function (m) { return v(m[3]) + '-এর তুলনায় আপনার আয় ' + m[2] + '% ' + (m[1] === 'increased' ? 'বেড়েছে' : 'কমেছে') + '।'; }],
+    [/^Your spending (rose|fell) by (\d+)% compared with (.+)\.$/, function (m) { return v(m[3]) + '-এর তুলনায় আপনার খরচ ' + m[2] + '% ' + (m[1] === 'rose' ? 'বেড়েছে' : 'কমেছে') + '।'; }],
+    [/^You saved ([\d.]+)% of your income (.+)\.$/, function (m) { return t(m[2]) + ' আপনি আয়ের ' + m[1] + '% সঞ্চয় করেছেন।'; }],
+    [/^You spent (\S+) more than you earned (.+)\.$/, function (m) { return t(m[2]) + ' আপনি আয়ের চেয়ে ' + m[1] + ' বেশি খরচ করেছেন।'; }],
+    [/^You spent (\S+) (.+) and recorded no income\.$/, function (m) { return t(m[2]) + ' আপনি ' + m[1] + ' খরচ করেছেন, কোনো আয় রেকর্ড হয়নি।'; }],
+    [/^(.+) is your highest income source (.+) \((\d+)% of income\)\.$/, function (m) { return t(m[2]) + ' আপনার সবচেয়ে বড় আয়ের উৎস ' + t(m[1]) + ' (আয়ের ' + m[3] + '%)।'; }],
+    [/^(.+) is your biggest expense category (.+): (\S+) \((\d+)% of spending\)\.$/, function (m) { return t(m[2]) + ' সবচেয়ে বড় খরচের ক্যাটাগরি ' + t(m[1]) + ': ' + m[3] + ' (খরচের ' + m[4] + '%)।'; }],
+    [/^(.+) expenses are (\d+)% (higher|lower) than your average\.$/, function (m) { return t(m[1]) + ' খরচ আপনার গড়ের চেয়ে ' + m[2] + '% ' + (m[3] === 'higher' ? 'বেশি' : 'কম') + '।'; }],
+    [/^Your total net worth (increased|decreased) by (\S+) (.+)\.$/, function (m) { return t(m[3]) + ' আপনার মোট নিট সম্পদ ' + m[2] + ' ' + (m[1] === 'increased' ? 'বেড়েছে' : 'কমেছে') + '।'; }],
+    [/^(.+) budget exceeded: (\S+) spent of (\S+)\.$/, function (m) { return t(m[1]) + ' বাজেট ছাড়িয়েছে: ' + m[3] + '-এর মধ্যে ' + m[2] + ' খরচ।'; }],
+    [/^(.+) budget is (\d+)% used\. (\S+) left this month\.$/, function (m) { return t(m[1]) + ' বাজেটের ' + m[2] + '% খরচ হয়েছে। এই মাসে ' + m[3] + ' বাকি।'; }],
+    [/^(Reminder|Urgent note|Missed reminder): (.+)$/, function (m) { return ({ Reminder: 'রিমাইন্ডার', 'Urgent note': 'জরুরি নোট', 'Missed reminder': 'মিস হওয়া রিমাইন্ডার' })[m[1]] + ': ' + m[2]; }],
+    [/^Delete (income|expense|transfer)$/, function (m) { return t(m[1][0].toUpperCase() + m[1].slice(1)) + ' মুছুন'; }],
+    [/^Delete this (income|expense|transfer)\? (.+) This cannot be undone\.$/, function (m) { return 'এই ' + t(m[1][0].toUpperCase() + m[1].slice(1)) + ' মুছবেন? ' + t(m[2]) + ' এটি আর ফেরানো যাবে না।'; }],
+    [/^Amount in ([A-Z]{3}) \(account currency\)$/, function (m) { return m[1] + '-তে পরিমাণ (অ্যাকাউন্টের মুদ্রা)'; }],
+    [/^(.+) \(([A-Z]{3}|৳)\)$/, function (m) { var x = look(m[1]); return x ? x + ' (' + m[2] + ')' : null; }]
+  ];
+  function core(s) {
+    var x = look(s); if (x !== null) return x;
+    var p = s.match(/^(.*?)([.:…]+)$/); if (p && look(p[1]) !== null) return look(p[1]) + (p[2] === '.' ? '।' : p[2]);
+    for (var i = 0; i < PAT.length; i++) { var m = s.match(PAT[i][0]); if (m) { var r = PAT[i][1](m); if (r) return r; } }
+    var sp = s.indexOf(' ');
+    while (sp > 0) { var a = look(s.slice(0, sp)), b = look(s.slice(sp + 1)); if (a !== null && b !== null) return a + ' ' + b; sp = s.indexOf(' ', sp + 1); }
+    return null;
+  }
+  function tr(s) {
+    if (!s || !/[A-Za-z]/.test(s)) return null;
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], c = s.trim();
+    if (!c) return null;
+    var r = core(c);
+    if (r === null) { var d = dates(c); if (d === c) return null; r = d; } else r = dates(r);
+    return lead + r + trail;
+  }
+
+  var SKIP = /^(SCRIPT|STYLE|TEXTAREA|CODE|PRE|NOSCRIPT|CANVAS|svg|SVG|INPUT)$/;
+  var SKIPSEL = '.code-box,.note-body,.note-view-body,.note-title,.mm-lang,[data-noi18n],[contenteditable=true]';
+  function skipEl(el) { for (var e = el; e && e.nodeType === 1; e = e.parentNode) { if (SKIP.test(e.nodeName)) return true; } return !!(el && el.closest && el.closest(SKIPSEL)); }
+  function doText(n) {
+    var p = n.parentNode; if (!p || skipEl(p)) return;
+    if (p.nodeName === 'OPTION' && !p.hasAttribute('value')) return;
+    var v = n.nodeValue;
+    if (n.__mmBn !== undefined && v === n.__mmBn) return;
+    var r = tr(v); if (r === null || r === v) { n.__mmBn = undefined; return; }
+    n.__mmEn = v; n.__mmBn = r; n.nodeValue = r;
+  }
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'label'];
+  function doAttrs(el) {
+    if (skipEl(el)) return;
+    for (var i = 0; i < ATTRS.length; i++) {
+      var a = ATTRS[i]; if (a === 'label' && el.nodeName !== 'OPTGROUP') continue;
+      var v = el.getAttribute(a); if (!v) continue;
+      var st = el.__mmA || (el.__mmA = {}), rec = st[a];
+      if (rec && v === rec.bn) continue;
+      var r = tr(v); if (r === null || r === v) continue;
+      st[a] = { en: v, bn: r }; el.setAttribute(a, r);
+    }
+  }
+  function walk(root) {
+    if (!root) return;
+    if (root.nodeType === 3) return doText(root);
+    if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
+    if (root.nodeType === 1) { if (skipEl(root)) return; doAttrs(root); }
+    var tw = document.createTreeWalker(root, 5, null), n;
+    while ((n = tw.nextNode())) { if (n.nodeType === 3) doText(n); else doAttrs(n); }
+  }
+  function restore(root) {
+    var tw = document.createTreeWalker(root, 5, null), n;
+    while ((n = tw.nextNode())) {
+      if (n.nodeType === 3) { if (n.__mmBn !== undefined && n.nodeValue === n.__mmBn) n.nodeValue = n.__mmEn; n.__mmBn = undefined; }
+      else if (n.__mmA) { for (var a in n.__mmA) { var r = n.__mmA[a]; if (n.getAttribute(a) === r.bn) n.setAttribute(a, r.en); } n.__mmA = null; }
+    }
+  }
+  var obs = new MutationObserver(function (list) {
+    if (lang !== 'bn') return;
+    for (var i = 0; i < list.length; i++) {
+      var m = list[i];
+      if (m.type === 'characterData') doText(m.target);
+      else if (m.type === 'attributes') doAttrs(m.target);
+      else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+    }
+  });
+  /* Chart legends / axis labels drawn on canvas */
+  function chartPlugin() {
+    if (!window.Chart || chartPlugin.done) return; chartPlugin.done = true;
+    window.Chart.register({ id: 'mmLang', beforeUpdate: function (ch) {
+      if (lang !== 'bn') return;
+      (ch.data.datasets || []).forEach(function (ds) { if (typeof ds.label === 'string') { var r = tr(ds.label); if (r) ds.label = r; } });
+      if (Array.isArray(ch.data.labels)) ch.data.labels = ch.data.labels.map(function (l) { if (typeof l !== 'string') return l; var r = tr(l); return r || l; });
+    } });
+  }
+  function paintSwitch() {
+    document.querySelectorAll('.mm-lang button').forEach(function (b) { var on = b.dataset.lang === lang; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  }
+  function apply(next, rerender) {
+    lang = next === 'bn' ? 'bn' : 'en';
+    try { localStorage.setItem(KEY, lang); } catch (e) { }
+    document.documentElement.setAttribute('lang', lang === 'bn' ? 'bn' : 'en');
+    paintSwitch();
+    if (lang === 'bn') walk(document.body); else restore(document.body);
+    if (rerender && location.hash !== undefined) { try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (e) { } }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.mm-lang button[data-lang]'); if (!b) return;
+    e.preventDefault(); if (b.dataset.lang !== lang) apply(b.dataset.lang, true);
+  });
+  chartPlugin(); window.addEventListener('load', chartPlugin);
+  obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  apply(lang, false);
+  window.MMLang = { get: function () { return lang; }, set: function (l) { apply(l, true); }, t: tr };
 })();
 </script>
 </body>

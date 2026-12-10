@@ -2,7 +2,7 @@
    Caches only the app's own files and its libraries (the "app shell") so the app
    installs and opens fast. It never touches Firebase / Firestore requests, so your
    data always goes straight between the app and Firebase exactly as before. */
-const VERSION = 'mm-shell-v1';
+const VERSION = 'mm-shell-v2';
 const SHELL_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const isFirebaseSdk = u => u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/');
 
