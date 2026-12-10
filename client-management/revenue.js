@@ -78,7 +78,7 @@ function renderCharts() {
   if (chMonthly) chMonthly.destroy();
   chMonthly = new Chart(document.getElementById("chartMonthly"), {
     type: "line",
-    data: { labels: series.map(s => s.label), datasets: [{ label: "BDT", data: series.map(s => Math.round(s.total)), borderColor: "#1a73e8", backgroundColor: "rgba(26,115,232,.12)", fill: true, tension: .35, pointRadius: 3 }] },
+    data: { labels: series.map(s => s.label), datasets: [{ label: "BDT", data: series.map(s => Math.round(s.total)), borderColor: "#0f7a6a", backgroundColor: "rgba(15,122,106,.12)", fill: true, tension: .35, pointRadius: 3 }] },
     options: { plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => MPDB.formatBDT(c.parsed.y) } } }, scales: { y: { grid: { color: "#eef1f8" } }, x: { grid: { display: false } } } }
   });
 
@@ -86,7 +86,7 @@ function renderCharts() {
   if (chCurrency) chCurrency.destroy();
   chCurrency = new Chart(document.getElementById("chartCurrency"), {
     type: "doughnut",
-    data: { labels: byCur.map(r => r.code), datasets: [{ data: byCur.map(r => Math.round(r.bdt)), backgroundColor: ["#1a73e8", "#34a853", "#fbbc05", "#ea4335", "#8e44ad", "#00acc1"] }] },
+    data: { labels: byCur.map(r => r.code), datasets: [{ data: byCur.map(r => Math.round(r.bdt)), backgroundColor: ["#0f7a6a", "#34a853", "#fbbc05", "#ea4335", "#8e44ad", "#00acc1"] }] },
     options: { plugins: { legend: { position: "bottom", labels: { boxWidth: 10, font: { size: 11 } } }, tooltip: { callbacks: { label: c => c.label + ": " + MPDB.formatBDT(c.parsed) } } }, cutout: "62%" }
   });
 

@@ -9,7 +9,7 @@
    When you upload changed files to GitHub, bump VERSION so
    installed copies drop their old cache.
    ========================================================= */
-const VERSION = "cm-v3";
+const VERSION = "cm-v4";
 const APP_CACHE = VERSION + "-app";
 const CDN_CACHE = VERSION + "-cdn";
 
@@ -18,7 +18,7 @@ const SCOPE_PATH = new URL(self.registration.scope).pathname;
 const APP_SHELL = [
   "./", "index.html", "login.html", "clients.html", "client-details.html", "services.html",
   "payments.html", "revenue.html", "currencies.html", "reports.html", "settings.html",
-  "pin-reset.html", "style.css", "pwa.js", "pin.js", "components.js", "db.js", "auth.js", "app.js", "clients.js",
+  "pin-reset.html", "style.css", "pwa.js", "lang.js", "pin.js", "components.js", "db.js", "auth.js", "app.js", "clients.js",
   "client-details.js", "services.js", "payments.js", "revenue.js", "currencies.js", "reports.js",
   "currencies-data.js", "logo-data.js", "firebase-config.js", "drive-config.js", "drive.js",
   "manifest.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.png"

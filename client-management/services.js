@@ -18,6 +18,8 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("s_status").addEventListener("change", onServiceStatusChange);
       document.getElementById("serviceModal").addEventListener("hidden.bs.modal", resetServiceForm);
       document.getElementById("addServiceBtn").addEventListener("click", () => openServiceModal(null));
+      // Opened from the "+ Add" button on the phone tab bar (?new=1): show the empty form once.
+      if (MPUI.qs("new") === "1") { history.replaceState(null, "", location.pathname); openServiceModal(null); }
 
       renderServices();
       window.addEventListener("mpdb:update", renderServices);

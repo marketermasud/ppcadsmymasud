@@ -27,6 +27,8 @@ document.addEventListener("DOMContentLoaded", function () {
       document.getElementById("p_totalDue").addEventListener("input", updatePreview);
 
       document.getElementById("addPaymentBtn").addEventListener("click", () => openPaymentModal(null));
+      // Opened from the "+ Add" button on the phone tab bar (?new=1): show the empty form once.
+      if (MPUI.qs("new") === "1") { history.replaceState(null, "", location.pathname); openPaymentModal(null); }
       document.getElementById("paymentForm").addEventListener("submit", onSubmitPayment);
       document.getElementById("paymentModal").addEventListener("hidden.bs.modal", () => {
         if (!paymentFormJustSubmitted) paymentProofUploader.discardIfUnsaved();

@@ -20,6 +20,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
       document.getElementById("clientForm").addEventListener("submit", onSubmitClient);
       document.getElementById("addClientBtn").addEventListener("click", () => openClientModal(null));
+      // Opened from the "+ Add" button on the phone tab bar (?new=1): show the empty form once.
+      if (MPUI.qs("new") === "1") { history.replaceState(null, "", location.pathname); openClientModal(null); }
 
       renderClients();
       window.addEventListener("mpdb:update", () => { populateFilterOptions(); renderClients(); });

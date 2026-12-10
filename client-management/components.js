@@ -76,10 +76,11 @@ const MPUI = (function () {
         <i class="bi bi-search"></i>
         <input type="text" class="form-control" id="mpGlobalSearch" placeholder="Search clients, IDs, phone, email…">
       </div>
+      <div class="mp-lang" role="group" aria-label="Language"><button type="button" data-lang="bn" class="bn" title="বাংলা">বাং</button><button type="button" data-lang="en" title="English">EN</button></div>
       <button class="btn mp-icon-btn mp-install-icon" type="button" data-mp-install aria-label="Install app" title="Install app">
         <i class="bi bi-download"></i>
       </button>
-      <button class="btn mp-icon-btn" type="button" aria-label="Notifications">
+      <button class="btn mp-icon-btn" id="mpBellBtn" type="button" aria-label="Needs attention" title="Needs attention">
         <i class="bi bi-bell"></i><span class="dot"></span>
       </button>
       <a class="mp-ring-avatar" href="settings.html" title="${MPDB.getSettings().admin.name}">
@@ -91,15 +92,20 @@ const MPUI = (function () {
   const TABS = [
     { key: "dashboard", href: "index.html", icon: "bi-grid-1x2", label: "Home" },
     { key: "clients", href: "clients.html", icon: "bi-people", label: "Clients" },
-    { key: "payments", href: "payments.html", icon: "bi-credit-card-2-front", label: "Payments" },
-    { key: "revenue", href: "revenue.html", icon: "bi-graph-up-arrow", label: "Revenue" }
+    { key: "payments", href: "payments.html", icon: "bi-credit-card-2-front", label: "Payments" }
   ];
-  function tabbarHtml(activeKey) {
-    const inTabs = TABS.some(t => t.key === activeKey);
-    return TABS.map(t => `
+  function tabLink(t, activeKey) {
+    return `
       <a href="${t.href}" class="mp-tab ${t.key === activeKey ? "active" : ""}" ${t.key === activeKey ? 'aria-current="page"' : ""}>
         <i class="bi ${t.icon}${t.key === activeKey ? "-fill" : ""}"></i><span>${t.label}</span>
-      </a>`).join("") + `
+      </a>`;
+  }
+  function tabbarHtml(activeKey) {
+    const inTabs = TABS.some(t => t.key === activeKey);
+    return tabLink(TABS[0], activeKey) + tabLink(TABS[1], activeKey) + `
+      <button type="button" class="mp-tab mp-tab-add" id="mpTabAdd" aria-label="Add" aria-expanded="false">
+        <span class="c"><i class="bi bi-plus-lg"></i><span>Add</span></span>
+      </button>` + tabLink(TABS[2], activeKey) + `
       <button type="button" class="mp-tab ${inTabs ? "" : "active"}" id="mpTabMore" aria-label="Open menu">
         <i class="bi bi-list"></i><span>Menu</span>
       </button>`;
@@ -150,7 +156,21 @@ const MPUI = (function () {
       bar.setAttribute("aria-label", "Quick navigation");
       bar.innerHTML = tabbarHtml(page);
       document.body.appendChild(bar);
+      const sheet = document.createElement("div");
+      sheet.className = "mp-quick-sheet no-print";
+      sheet.id = "mpQuickSheet";
+      sheet.innerHTML = `
+        <a href="payments.html?new=1"><i class="bi bi-cash-coin" style="background:#e1f4e8;color:#1e8e4e"></i><span>Record payment</span></a>
+        <a href="clients.html?new=1"><i class="bi bi-person-plus" style="background:#dcf1ec;color:#0f7a6a"></i><span>Add client</span></a>
+        <a href="services.html?new=1"><i class="bi bi-kanban" style="background:#ece8fd;color:#6d4fe0"></i><span>Add service / project</span></a>
+        <a href="reports.html"><i class="bi bi-file-earmark-bar-graph" style="background:#fbf1dd;color:#a8730f"></i><span>Reports</span></a>`;
+      document.body.appendChild(sheet);
+      const addBtn = document.getElementById("mpTabAdd");
+      const toggleSheet = show => { sheet.classList.toggle("show", show); addBtn.setAttribute("aria-expanded", show ? "true" : "false"); };
+      addBtn.addEventListener("click", e => { e.stopPropagation(); toggleSheet(!sheet.classList.contains("show")); });
+      document.addEventListener("click", e => { if (!sheet.contains(e.target)) toggleSheet(false); });
     }
+    mountAlerts();
 
     const backdrop = document.getElementById("mpBackdrop");
     if (sidebarEl && backdrop) {
@@ -180,12 +200,62 @@ const MPUI = (function () {
 
     if (typeof Chart !== "undefined" && Chart.defaults) {
       Chart.defaults.font.family = "'Figtree', -apple-system, 'Segoe UI', sans-serif";
-      Chart.defaults.color = "#6b7590";
+      Chart.defaults.color = "#66757a";
+      Chart.defaults.borderColor = "rgba(15,31,28,.07)";
       // Taller charts on phones so bars and labels stay readable.
       if (window.matchMedia("(max-width: 767.98px)").matches) Chart.defaults.aspectRatio = 1.35;
     }
 
     watchTables();
+  }
+
+  /* ---------------- "Needs attention" list (bell + dashboard) ----------------
+     Read-only: works things out from the data already loaded, never writes. */
+  function attentionItems() {
+    if (typeof MPDB === "undefined") return [];
+    const out = [];
+    const today = new Date().toISOString().slice(0, 10);
+    const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+    const in30 = addDays(30), ago60 = addDays(-60);
+    const name = id => { const c = MPDB.getClient(id); return c ? c.businessName : id; };
+    let services = [], payments = [];
+    try { services = MPDB.getServices(); payments = MPDB.getPayments(); } catch (e) { return out; }
+    services.forEach(s => {
+      const owed = MPDB.serviceOutstanding(s.serviceId);
+      if (owed > 0) out.push({ kind: "due", icon: "bi-hourglass-split", tone: "red", title: name(s.clientId), sub: `${s.type || "Service"} · ${MPDB.formatCurrency(owed, s.currency)} still owed`, href: "client-details.html?id=" + encodeURIComponent(s.clientId), sort: -MPDB.serviceOutstandingBDT(s.serviceId) });
+    });
+    services.filter(s => s.status === "Active" && s.endDate).forEach(s => {
+      if (s.endDate < today) out.push({ kind: "end", icon: "bi-calendar-x", tone: "red", title: name(s.clientId), sub: `${s.type || "Service"} ended on ${MPDB.formatDate(s.endDate)} but is still Active`, href: "services.html", sort: 1 });
+      else if (s.endDate <= in30) out.push({ kind: "end", icon: "bi-calendar-event", tone: "gold", title: name(s.clientId), sub: `${s.type || "Service"} ends on ${MPDB.formatDate(s.endDate)}`, href: "services.html", sort: 2 });
+    });
+    MPDB.getClients().filter(c => c.status === "Active").forEach(c => {
+      const last = payments.filter(p => p.clientId === c.clientId && (p.status === "Paid" || p.status === "Partial")).map(p => p.paymentDate).sort().pop();
+      if (!last && (c.startDate || "") > ago60) return;
+      if (!last || last < ago60) out.push({ kind: "quiet", icon: "bi-moon-stars", tone: "violet", title: c.businessName, sub: last ? `Active client, no payment since ${MPDB.formatDate(last)}` : "Active client, no payment recorded yet", href: "client-details.html?id=" + encodeURIComponent(c.clientId), sort: 3 });
+    });
+    return out.sort((a, b) => a.sort - b.sort);
+  }
+  function mountAlerts() {
+    const bell = document.getElementById("mpBellBtn");
+    if (!bell || document.getElementById("mpAlertPanel")) return;
+    const panel = document.createElement("div");
+    panel.className = "mp-alert-panel no-print";
+    panel.id = "mpAlertPanel";
+    document.body.appendChild(panel);
+    const paint = () => {
+      const items = attentionItems();
+      bell.classList.toggle("has-alerts", items.length > 0);
+      const groups = [["due", "Money still owed"], ["end", "Services ending"], ["quiet", "Quiet clients"]];
+      panel.innerHTML = items.length ? groups.map(([k, label]) => {
+        const g = items.filter(i => i.kind === k); if (!g.length) return "";
+        return `<h6>${label} (${g.length})</h6>` + g.slice(0, 6).map(i => `<a class="mp-alert-item" href="${i.href}"><span class="ai cm-ico ${i.tone}"><i class="bi ${i.icon}"></i></span><span><span class="t d-block">${i.title}</span><span class="s">${i.sub}</span></span></a>`).join("");
+      }).join("") : `<div class="mp-empty-state py-4"><i class="bi bi-check2-circle"></i>All clear. Nothing needs attention.</div>`;
+    };
+    bell.addEventListener("click", e => { e.stopPropagation(); paint(); panel.classList.toggle("show"); });
+    document.addEventListener("click", e => { if (!panel.contains(e.target)) panel.classList.remove("show"); });
+    window.addEventListener("mpdb:update", paint);
+    document.addEventListener("mp:dataready", paint);
+    setTimeout(paint, 1500);
   }
 
   /* ---------------- Toasts ---------------- */
@@ -545,5 +615,5 @@ const MPUI = (function () {
 
   document.addEventListener("DOMContentLoaded", mount);
 
-  return { mount, toast, confirmAction, badgeHtml, badgeClass, initials, emptyState, qs, compressImage, showLightbox, showLightboxGallery, openProofGalleryFromEl, createProofUploader, proofThumbHtml };
+  return { mount, attentionItems, toast, confirmAction, badgeHtml, badgeClass, initials, emptyState, qs, compressImage, showLightbox, showLightboxGallery, openProofGalleryFromEl, createProofUploader, proofThumbHtml };
 })();
