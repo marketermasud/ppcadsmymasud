@@ -609,10 +609,12 @@ body{background:radial-gradient(120% 50% at 0% 0%,color-mix(in srgb,var(--brand)
 .ai-m iframe{width:100%;height:70px;border:0;margin-top:.4rem}
 .ai-q{display:flex;flex-direction:column;gap:.45rem}.ai-q button{text-align:left;min-height:44px}
 .ai-foot{border-top:1px solid var(--line);padding:.65rem .8rem calc(.65rem + env(safe-area-inset-bottom))}
+.ai-mic.on{background:var(--exp);border-color:var(--exp);color:#fff;animation:aiMic 1.2s ease-in-out infinite}
+@keyframes aiMic{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--exp) 22%,transparent)}}
 .ai-foot textarea{resize:none;font-size:1rem;max-height:120px}
 .ai-dots i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--muted);animation:aiDot 1s infinite alternate}.ai-dots i:nth-child(2){animation-delay:.2s}.ai-dots i:nth-child(3){animation-delay:.4s}
 @keyframes aiDot{from{opacity:.25}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.ai-dots i{animation:none}.ai-fab{transition:none}}
+@media(prefers-reduced-motion:reduce){.ai-dots i,.ai-mic.on{animation:none}.ai-fab{transition:none}}
 @media(max-width:991.98px){.ai-fab{bottom:calc(104px + env(safe-area-inset-bottom));width:52px;padding:0;justify-content:center}.ai-fab span{display:none}}
 @media(max-width:575.98px){.ai-panel{inset:0;width:100%;height:100%;height:100dvh;border:0;border-radius:0}.ai-head{padding-top:calc(.75rem + env(safe-area-inset-top))}}
 @media print{.ai-fab,.ai-panel{display:none!important}}
@@ -3158,19 +3160,46 @@ function aiDraw() {
 }
 function aiShell() {
   const p = $('#aiPanel'); if (!p) return;
+  aiVoiceStop();
   const draft = $('#aiText') ? $('#aiText').value : '';
   p.innerHTML = `<div class="ai-head"><i class="bi bi-stars"></i><span class="me-auto">${aiL('AI অ্যাসিস্ট্যান্ট', 'AI assistant')}</span><button type="button" class="btn btn-soft btn-sm" data-act="aiClear">${aiL('নতুন চ্যাট', 'New chat')}</button><button type="button" class="btn btn-soft btn-icon" data-act="aiClose" aria-label="${aiL('বন্ধ করুন', 'Close')}"><i class="bi bi-x-lg"></i></button></div>
     <div class="ai-log" id="aiLog" aria-live="polite"></div>
     <form class="ai-foot" id="aiForm"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="aiWeb"${AI.web ? ' checked' : ''}><label class="form-check-label small" for="aiWeb">${aiL('ইন্টারনেটে রিসার্চ (শুধু প্রশ্নটা Google-এ যাবে, হিসাব যাবে না)', 'Research online (only your question goes to Google, not your records)')}</label></div>
-    <div class="d-flex gap-2 align-items-end"><textarea class="form-control" id="aiText" rows="2" maxlength="1500" aria-label="${aiL('আপনার প্রশ্ন', 'Your question')}" placeholder="${aiL('যেমন: পুকুরের পেছনে মোট কত খরচ?', 'e.g. How much have I spent on the pond?')}"></textarea><button type="submit" class="btn btn-primary" id="aiSend" style="min-height:44px" aria-label="${aiL('পাঠান', 'Send')}"><i class="bi bi-send"></i></button></div></form>`;
+    <div class="d-flex gap-2 align-items-end"><textarea class="form-control" id="aiText" rows="2" maxlength="1500" aria-label="${aiL('আপনার প্রশ্ন', 'Your question')}" placeholder="${aiL('যেমন: পুকুরের পেছনে মোট কত খরচ?', 'e.g. How much have I spent on the pond?')}"></textarea><button type="button" class="btn btn-soft ai-mic" id="aiMic" data-act="aiMic" aria-pressed="false" style="min-height:44px;min-width:44px" aria-label="${aiL('ভয়েস দিয়ে লিখুন', 'Type by voice')}" title="${aiL('ভয়েস দিয়ে লিখুন', 'Type by voice')}"><i class="bi bi-mic"></i></button><button type="submit" class="btn btn-primary" id="aiSend" style="min-height:44px" aria-label="${aiL('পাঠান', 'Send')}"><i class="bi bi-send"></i></button></div><div class="small mt-1 text-muted2 d-none" id="aiMicMsg" role="status"></div></form>`;
   $('#aiText').value = draft;
   $('#aiForm').addEventListener('submit', e => { e.preventDefault(); aiAsk($('#aiText').value); });
   $('#aiText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(min-width:768px)').matches) { e.preventDefault(); aiAsk($('#aiText').value); } });
   $('#aiWeb').addEventListener('change', e => { AI.web = e.target.checked; });
   aiDraw();
 }
+/* Voice typing with the browser's own speech service. It only fills the text box; the user reads it and presses Send. */
+let aiRec = null;
+function aiMicState(on, msg) {
+  const b = $('#aiMic'), m = $('#aiMicMsg'); if (!b || !m) return;
+  b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('i').className = 'bi bi-' + (on ? 'stop-fill' : 'mic');
+  m.textContent = msg || ''; m.classList.toggle('d-none', !msg);
+}
+function aiVoiceStop() { const r = aiRec; aiRec = null; if (r) { try { r.abort(); } catch (e) { } } aiMicState(false, ''); }
+ACTIONS.aiMic = () => {
+  if (aiRec) { try { aiRec.stop(); } catch (e) { aiVoiceStop(); } return; }          // stop() still delivers the last words
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, box = $('#aiText');
+  if (!SR) return aiMicState(false, aiL('এই ব্রাউজারে ভয়েস টাইপিং নেই। Chrome-এ খুলুন, বা কিবোর্ডের মাইক ব্যবহার করুন।', 'This browser has no voice typing. Open the app in Chrome or use your keyboard’s microphone.'));
+  const r = new SR(), base = box.value.trim(); let err = '';
+  r.lang = 'bn-BD'; r.interimResults = true; r.continuous = !/Android/i.test(navigator.userAgent);   // Android repeats words in continuous mode
+  r.onresult = e => { if (aiRec !== r) return; const said = [...e.results].map(x => x[0].transcript.trim()).filter(Boolean).join(' '); box.value = [base, said].filter(Boolean).join(' ').slice(0, 1500); box.scrollTop = box.scrollHeight; };
+  r.onerror = e => { err = e.error; };
+  r.onend = () => {
+    if (aiRec !== r) return; aiRec = null;
+    aiMicState(false, { 'not-allowed': aiL('মাইকের অনুমতি নেই। ঠিকানার বাম পাশের চিহ্নে চেপে Microphone চালু করুন।', 'Microphone is blocked. Click the icon left of the address and allow Microphone.'), 'service-not-allowed': aiL('এই ব্রাউজারে ভয়েস টাইপিং বন্ধ আছে। Chrome-এ চেষ্টা করুন।', 'Voice typing is switched off in this browser. Try Chrome.'), 'audio-capture': aiL('কোনো মাইক পাওয়া যায়নি।', 'No microphone was found.'), 'no-speech': aiL('কিছু শোনা যায়নি। আবার মাইকে চেপে বলুন।', 'Nothing was heard. Press the microphone and try again.'), network: aiL('ভয়েস সেবার সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন।', 'Could not reach the voice service. Check your connection.') }[err] || (box.value.trim() ? aiL('লেখাটা দেখে নিন, তারপর পাঠান।', 'Check the text, then press Send.') : ''));
+    if (box.value.trim() && window.matchMedia('(min-width:768px)').matches) box.focus();
+  };
+  aiRec = r;
+  try { r.start(); aiMicState(true, aiL('শুনছি… শেষ হলে আবার বাটনে চাপুন। (Chrome কণ্ঠটা Google-এ পাঠিয়ে লেখায় বদলায়।)', 'Listening… press the button again when done. (Chrome sends your voice to Google to turn it into text.)')); }
+  catch (e) { console.error(e); aiVoiceStop(); }
+};
 async function aiAsk(q) {
   q = String(q || '').trim(); if (!q || AI.busy) return;
+  aiVoiceStop();
   const gen = AI.gen, web = AI.web; let ans;
   AI.busy = true; if ($('#aiText')) $('#aiText').value = '';
   const work = web ? aiPost({ mode: 'research', question: q }).then(d => ({ text: d.content || aiL('কিছু পাওয়া যায়নি।', 'Nothing was found.'), sources: d.sources, sugg: d.suggestions })) : aiAnswer(q);
@@ -3179,10 +3208,10 @@ async function aiAsk(q) {
   if (gen !== AI.gen) return;                                  // chat was cleared or the user logged out meanwhile
   AI.busy = false; AI.log.push({ ...ans, web }); aiDraw();
 }
-function aiReset() { AI.gen++; AI.log = []; AI.busy = false; const p = $('#aiPanel'); if (p) { p.classList.add('d-none'); p.innerHTML = ''; } const f = $('#aiFab'); if (f) f.classList.remove('d-none'); }
+function aiReset() { aiVoiceStop(); AI.gen++; AI.log = []; AI.busy = false; const p = $('#aiPanel'); if (p) { p.classList.add('d-none'); p.innerHTML = ''; } const f = $('#aiFab'); if (f) f.classList.remove('d-none'); }
 ACTIONS.aiOpen = () => { $('#aiPanel').classList.remove('d-none'); $('#aiFab').classList.add('d-none'); aiShell(); if (window.matchMedia('(min-width:768px)').matches) $('#aiText').focus(); };
-ACTIONS.aiClose = () => { $('#aiPanel').classList.add('d-none'); $('#aiFab').classList.remove('d-none'); $('#aiFab').focus(); };
-ACTIONS.aiClear = () => { AI.gen++; AI.log = []; AI.busy = false; aiDraw(); };
+ACTIONS.aiClose = () => { aiVoiceStop(); $('#aiPanel').classList.add('d-none'); $('#aiFab').classList.remove('d-none'); $('#aiFab').focus(); };
+ACTIONS.aiClear = () => { aiVoiceStop(); AI.gen++; AI.log = []; AI.busy = false; aiDraw(); };
 ACTIONS.aiAsk = d => { AI.web = false; if ($('#aiWeb')) $('#aiWeb').checked = false; return aiAsk(d.q); };
 ACTIONS.aiDraft = d => { const x = AI.log[+d.i] && AI.log[+d.i].draft; if (x) (x.type === 'income' ? openIncomeForm : openExpenseForm)({ prefill: { ...x.prefill } }); };
 window.addEventListener('hashchange', () => { const p = $('#aiPanel'); if (p && !p.classList.contains('d-none')) aiShell(); });   // also fires on a language change
