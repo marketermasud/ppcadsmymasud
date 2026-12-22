@@ -1,4 +1,4 @@
-/* Cloudflare Worker for masudppc.com — runs ONLY for /blog and /blog/* (see wrangler.jsonc).
+/* Cloudflare Worker for masudppc.com — runs ONLY for /blog, /blog/* and /money-management/api/* (see wrangler.jsonc).
    Every other page of the site is served as a plain static file, exactly as before.
 
    What it does:
@@ -6,6 +6,7 @@
    - /blog/<post-link>      fills in the post + title, description and share image (Facebook / WhatsApp / LinkedIn previews)
    - /blog/sitemap.xml      list of all published posts for Google Search Console
    If anything fails, the untouched static page is returned and the page loads the posts itself. */
+import { handleAi } from './ai-worker.js';
 import { BLOG_CONFIG as C, decodeDoc, decodeList, docsUrl, listQuery, listHtml, fmtDate, esc } from './blog-settings.js';
 
 const SITE = C.siteUrl.replace(/\/+$/, '');
@@ -16,6 +17,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
+    if (path === '/money-management/api/ai') return handleAi(request, env);   // Money Manager AI assistant
     if (request.method === 'GET' || request.method === 'HEAD') {
       try {
         if (path === '/blog/sitemap.xml') return await sitemap(env);

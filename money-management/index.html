@@ -595,6 +595,27 @@ body{background:radial-gradient(120% 50% at 0% 0%,color-mix(in srgb,var(--brand)
   .mm-lang button{padding:.48rem .6rem;min-width:38px}
 }
 @media(max-width:399.98px){.mm-lang button{min-width:34px;padding:.45rem .5rem;font-size:.78rem}}
+/* AI assistant */
+.ai-fab{position:fixed;right:1.1rem;bottom:1.1rem;z-index:1031;height:52px;padding:0 1.1rem;border:0;border-radius:26px;background:#0b6b5c;color:#fff;font-weight:700;display:flex;align-items:center;gap:.5rem;box-shadow:0 8px 22px rgba(8,40,34,.32);transition:transform .15s}
+.ai-fab:hover{transform:translateY(-2px)}.ai-fab i{font-size:1.2rem}
+.ai-panel{position:fixed;right:1.1rem;bottom:1.1rem;z-index:1042;width:min(440px,calc(100vw - 2.2rem));height:min(680px,calc(100vh - 6rem));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(8,20,30,.3);display:flex;flex-direction:column;overflow:hidden}
+.ai-head{display:flex;align-items:center;gap:.5rem;padding:.75rem .9rem;border-bottom:1px solid var(--line);font-weight:700;font-size:1.02rem}
+.ai-log{flex:1;overflow-y:auto;padding:.9rem;display:flex;flex-direction:column;gap:.75rem;overscroll-behavior:contain}
+.ai-m{max-width:92%;padding:.65rem .85rem;border-radius:14px;line-height:1.55;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line)}
+.ai-m.me{align-self:flex-end;background:var(--brand-soft);border-color:transparent;white-space:pre-wrap}
+.ai-m.err{color:var(--exp);background:var(--exp-soft);border-color:transparent}
+.ai-m p{margin:0 0 .45rem}.ai-m ul,.ai-m ol{margin:0 0 .45rem;padding-left:1.2rem}.ai-m>:last-child{margin-bottom:0}
+.ai-tw{overflow-x:auto;margin-bottom:.45rem}.ai-m table{border-collapse:collapse;font-size:.88rem;width:100%}.ai-m th,.ai-m td{padding:.3rem .45rem;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:normal}
+.ai-m iframe{width:100%;height:70px;border:0;margin-top:.4rem}
+.ai-q{display:flex;flex-direction:column;gap:.45rem}.ai-q button{text-align:left;min-height:44px}
+.ai-foot{border-top:1px solid var(--line);padding:.65rem .8rem calc(.65rem + env(safe-area-inset-bottom))}
+.ai-foot textarea{resize:none;font-size:1rem;max-height:120px}
+.ai-dots i{display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:var(--muted);animation:aiDot 1s infinite alternate}.ai-dots i:nth-child(2){animation-delay:.2s}.ai-dots i:nth-child(3){animation-delay:.4s}
+@keyframes aiDot{from{opacity:.25}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.ai-dots i{animation:none}.ai-fab{transition:none}}
+@media(max-width:991.98px){.ai-fab{bottom:calc(104px + env(safe-area-inset-bottom));width:52px;padding:0;justify-content:center}.ai-fab span{display:none}}
+@media(max-width:575.98px){.ai-panel{inset:0;width:100%;height:100%;height:100dvh;border:0;border-radius:0}.ai-head{padding-top:calc(.75rem + env(safe-area-inset-top))}}
+@media print{.ai-fab,.ai-panel{display:none!important}}
 </style>
 </head>
 <body>
@@ -721,6 +742,8 @@ body{background:radial-gradient(120% 50% at 0% 0%,color-mix(in srgb,var(--brand)
     <a href="#/accounts" data-bn="accounts"><i class="bi bi-wallet2"></i>Accounts</a>
     <button type="button" data-act="toggleSidebar"><i class="bi bi-grid"></i>More</button>
   </nav>
+  <button type="button" class="ai-fab" id="aiFab" data-act="aiOpen" aria-label="AI assistant" data-noi18n><i class="bi bi-stars"></i><span>AI</span></button>
+  <section class="ai-panel d-none" id="aiPanel" aria-label="AI assistant" data-noi18n></section>
 </div>
 
 <div id="modalHost"></div>
@@ -2929,6 +2952,166 @@ async function checkNoteReminders() {
 setInterval(checkNoteReminders, 15000);
 
 /* =====================================================================
+   11b. AI ASSISTANT — reads your records in this browser, does the maths here, and sends only the needed figures to the AI.
+   It has no access to commit(): it can never add, change or delete a record. Drafts only open the normal form.
+   ===================================================================== */
+const AI = { log: [], busy: false, web: false, gen: 0 };
+const AI_URL = 'api/ai';
+const aiL = (bn, en) => (window.MMLang && window.MMLang.get() === 'bn') ? bn : en;
+const aiDate = (s, d) => /^\d{4}-\d{2}-\d{2}$/.test(s || '') ? s : d;
+const aiGroups = (list, key, n) => { const g = sumBy(list, key), top = g.slice(0, n).map(x => ({ name: x.key, total: x.total, count: x.count })), rest = g.slice(n); if (rest.length) top.push({ name: `(${rest.length} more)`, total: round2(rest.reduce((t, x) => t + x.total, 0)), count: rest.reduce((t, x) => t + x.count, 0) }); return top; };
+function aiFilter(a, from, to) {
+  const kind = a.kind === 'income' ? 'income' : 'expense', cat = String(a.category || '').trim().toLowerCase(), q = String(a.search || '').trim().toLowerCase();
+  return Lc().filter(e => e.kind === kind && e.date >= from && e.date <= to && (!cat || e.category.toLowerCase() === cat) && (!q || [e.desc, e.title, e.party, e.sub, e.category, e.source].join(' ').toLowerCase().includes(q)));
+}
+const aiSum = list => round2(list.reduce((t, e) => t + e.bdt, 0));
+const AI_TOOLS = {
+  query_transactions(a) {
+    const from = aiDate(a.from, firstDate()), to = aiDate(a.to, today()), list = aiFilter(a, from, to), out = { from, to, kind: a.kind, total: aiSum(list), count: list.length };
+    const key = { category: e => e.category, sub_category: e => e.sub, month: e => e.date.slice(0, 7), day: e => e.date, party: e => e.party, source: e => e.source, account: e => acctName(e.accountId) }[a.group_by];
+    if (key) out.groups = aiGroups(list, key, 20);
+    const n = Math.max(0, Math.min(15, parseInt(a.list, 10) || 0));
+    if (n) out.entries = list.slice(0, n).map(e => ({ date: e.date, category: e.category, sub: e.sub || undefined, party: e.party || undefined, text: (e.desc || '').slice(0, 90) || undefined, amount: e.bdt }));
+    return out;
+  },
+  compare_periods(a) {
+    const t = today(), A = aiFilter(a, aiDate(a.a_from, t), aiDate(a.a_to, t)), B = aiFilter(a, aiDate(a.b_from, t), aiDate(a.b_to, t)), ta = aiSum(A), tb = aiSum(B);
+    const ca = Object.fromEntries(sumBy(A, e => e.category).map(x => [x.key, x.total])), cb = Object.fromEntries(sumBy(B, e => e.category).map(x => [x.key, x.total]));
+    const by = [...new Set([...Object.keys(ca), ...Object.keys(cb)])].map(k => ({ category: k, a: ca[k] || 0, b: cb[k] || 0, a_minus_b: round2((ca[k] || 0) - (cb[k] || 0)) })).sort((x, y) => Math.abs(y.a_minus_b) - Math.abs(x.a_minus_b)).slice(0, 12);
+    return { kind: a.kind, a_total: ta, b_total: tb, a_minus_b: round2(ta - tb), change_percent_vs_b: tb > 0 ? +((ta - tb) / tb * 100).toFixed(1) : null, by_category: by };
+  },
+  get_status() {
+    const due = arr => arr.filter(r => dueStatus(r) !== 'Paid'), left = r => Eng.toBDT(round2(r.amount - paidOf(r)), r.currency || 'BDT');
+    const T = currentTotals();
+    return {
+      net_worth: T.net, cash_in_accounts: T.cash, assets: T.assets, loans_given: T.lent, savings: T.kept, liabilities: T.liab,
+      accounts: D.accounts.filter(x => x.active !== false).map(x => ({ name: x.name, balance: +x.currentBalance || 0, currency: x.currency })),
+      budgets_this_month: budgetStatus(today().slice(0, 7)).map(x => ({ category: x.b.category, budget: x.b.amount, spent: x.spent, used_percent: Math.round(x.pct) })),
+      to_receive: round2(due(D.receivables).reduce((t, r) => t + left(r), 0)), to_pay: round2(due(D.payables).reduce((t, r) => t + left(r), 0))
+    };
+  },
+  calculate(a) {
+    const x = String(a.expression || '').replace(/[,\s৳]/g, '').replace(/×/g, '*').replace(/÷/g, '/');
+    let i = 0;
+    const num = () => { if (x[i] === '-') { i++; return -num(); } if (x[i] === '+') { i++; return num(); } if (x[i] === '(') { i++; const v = add(); if (x[i++] !== ')') throw new Error('Bad expression'); return v; } const m = x.slice(i).match(/^\d+(\.\d+)?|^\.\d+/); if (!m) throw new Error('Bad expression'); i += m[0].length; return parseFloat(m[0]); };
+    const mul = () => { let v = num(); while (x[i] === '*' || x[i] === '/') { const o = x[i++], r = num(); v = o === '*' ? v * r : v / r; } return v; };
+    const add = () => { let v = mul(); while (x[i] === '+' || x[i] === '-') { const o = x[i++], r = mul(); v = o === '+' ? v + r : v - r; } return v; };
+    const v = add(); if (i !== x.length || !isFinite(v)) throw new Error('Bad expression');
+    return { result: +v.toFixed(4) };
+  },
+  draft_entry(a, turn) {
+    if (!(+a.amount > 0)) return { error: 'Ask the user for the amount.' };
+    const type = a.type === 'income' ? 'income' : 'expense', want = String(a.category || '').toLowerCase();
+    const cat = D.categories.find(c => c.kind === type && c.active !== false && c.name.toLowerCase() === want);
+    const p = { amount: round2(a.amount), currency: 'BDT', rate: 1, date: aiDate(a.date, today()), category: cat ? cat.name : '', description: String(a.description || '').slice(0, 300) };
+    p[type === 'income' ? 'client' : 'vendor'] = String(a.party || '').slice(0, 100);
+    turn.draft = { type, prefill: p };
+    return { ok: true, note: 'A button to open the filled form is shown. Nothing is saved yet.', category_found: !!cat };
+  }
+};
+/* Short summary sent with each question, so everyday questions need only one request */
+function aiContext() {
+  const t = today(), L = Lc(), ms = monthStart(t), pf = monthStart(addMonths(ms, -1)), pe = monthEnd(pf), same = addMonths(t, -1), N = n => Math.round(n);
+  const sec = (label, from, to, n) => {
+    const r = { from, to }, x = totalsFor(L, r), of = (k, f) => aiGroups(L.filter(e => e.kind === k && inRange(e, r)), f, n).map(g => `${g.name} ${N(g.total)}`).join('; ') || 'none';
+    return `${label} (${from} to ${to}): income ${N(x.income)}, expense ${N(x.expense)}, balance ${N(x.savings)}\n  Expense by category: ${of('expense', e => e.category)}\n  Income by source: ${of('income', e => e.source || e.title)}`;
+  };
+  const sm = totalsFor(L, { from: pf, to: same }), names = k => D.categories.filter(c => c.kind === k && c.active !== false).map(c => c.name).join(', ');
+  return [`Today: ${t} (${new Date().toLocaleDateString('en-US', { weekday: 'long' })}). Records start ${firstDate()}.`,
+    sec('This month so far', ms, t, 14), sec('Last month', pf, pe, 10),
+    `Last month up to the same day (${pf} to ${same}): income ${N(sm.income)}, expense ${N(sm.expense)}`,
+    `Expense categories: ${names('expense')}`, `Income categories: ${names('income')}`].join('\n');
+}
+async function aiPost(body) {
+  if (State.mode !== 'firebase' || !FB.auth || !FB.auth.currentUser) throw new Error(aiL('AI ব্যবহার করতে আপনার অ্যাকাউন্টে লগইন করুন। ডেমো মোডে এটি চলে না।', 'Log in to use the assistant. It does not run in demo mode.'));
+  const token = await FB.auth.currentUser.getIdToken();
+  let r, d;
+  try { r = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) }); d = await r.json(); }
+  catch (e) { throw new Error(aiL('AI-এর সাথে সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not reach the assistant. Check your connection and try again.')); }
+  if (r.ok) return d;
+  throw new Error({
+    no_key: aiL('AI এখনো চালু হয়নি: Cloudflare-এ GROQ_API_KEY (বা GEMINI_API_KEY) বসাতে হবে।', 'The assistant is not switched on yet: add GROQ_API_KEY (or GEMINI_API_KEY) in Cloudflare.'),
+    no_research_key: aiL('ইন্টারনেট রিসার্চ এখনো চালু হয়নি: Cloudflare-এ GEMINI_API_KEY বসাতে হবে।', 'Internet research is not switched on yet: add GEMINI_API_KEY in Cloudflare.'),
+    no_research: aiL('আপনার Google key দিয়ে ফ্রি ইন্টারনেট রিসার্চ পাওয়া যাচ্ছে না। হিসাবের প্রশ্ন আগের মতোই চলবে।', 'Free internet research is not available for your Google key. Questions about your records still work.'),
+    bad_key: aiL('API key কাজ করছে না। Cloudflare-এ key ঠিক আছে কি না দেখুন।', 'The API key was refused. Check it in Cloudflare.'),
+    not_allowed: aiL('এই অ্যাকাউন্ট থেকে AI ব্যবহারের অনুমতি নেই।', 'This account is not allowed to use the assistant.'),
+    busy: aiL('ফ্রি লিমিট আপাতত শেষ। ', 'The free limit is used up for now. ') + (d.wait > 5400 ? aiL(`প্রায় ${Math.ceil(d.wait / 3600)} ঘণ্টা পরে চেষ্টা করুন।`, `Try again in about ${Math.ceil(d.wait / 3600)} hours.`) : aiL(`প্রায় ${Math.max(1, Math.ceil((d.wait || 60) / 60))} মিনিট পরে চেষ্টা করুন।`, `Try again in about ${Math.max(1, Math.ceil((d.wait || 60) / 60))} min.`)),
+    too_long: aiL('প্রশ্নটা খুব বড় হয়ে গেছে। ছোট করে লিখুন।', 'That is too long. Please shorten it.')
+  }[d.error] || aiL('AI উত্তর দিতে পারেনি। একটু পরে আবার চেষ্টা করুন।', 'The assistant could not answer. Please try again shortly.'));
+}
+async function aiAnswer(question) {
+  const hist = AI.log.filter(m => !m.err && !m.web && m.text).slice(-6).map(m => ({ role: m.me ? 'user' : 'assistant', content: m.text.slice(0, 1200) }));
+  const messages = [...hist, { role: 'user', content: question }], turn = {}, context = aiContext();
+  for (let step = 0; step < 6; step++) {
+    const d = await aiPost({ messages, context, final: step === 5 });
+    if (!d.tool_calls || !d.tool_calls.length) return { text: d.content || aiL('উত্তর পাওয়া যায়নি। প্রশ্নটা একটু অন্যভাবে লিখুন।', 'No answer came back. Try wording it differently.'), ...turn };
+    messages.push({ role: 'assistant', content: d.content || '', tool_calls: d.tool_calls });
+    d.tool_calls.forEach(c => {
+      let res;
+      try { const f = Object.prototype.hasOwnProperty.call(AI_TOOLS, c.function.name) && AI_TOOLS[c.function.name]; res = f ? f(JSON.parse(c.function.arguments || '{}') || {}, turn) : { error: 'Unknown tool' }; } catch (e) { res = { error: e.message }; }
+      messages.push({ role: 'tool', tool_call_id: c.id, content: JSON.stringify(res) });
+    });
+  }
+}
+/* Small, safe Markdown: everything is escaped first */
+function aiHTML(text) {
+  const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '$1').replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+  const lines = String(text).split('\n'), out = []; let list = '';
+  const close = () => { if (list) { out.push(`</${list}>`); list = ''; } };
+  for (let i = 0; i < lines.length; i++) {
+    const s = lines[i].trim(); let m;
+    if (/^\|.*\|$/.test(s) && /^\|[\s:|-]+\|$/.test((lines[i + 1] || '').trim())) {
+      close(); const cells = r => r.trim().slice(1, -1).split('|').map(c => inl(c.trim())); let h = `<div class="ai-tw"><table><thead><tr>${cells(s).map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>`; i += 2;
+      while (i < lines.length && /^\|.*\|$/.test(lines[i].trim())) h += `<tr>${cells(lines[i++]).map(c => `<td>${c}</td>`).join('')}</tr>`;
+      i--; out.push(h + '</tbody></table></div>');
+    } else if ((m = s.match(/^[-*•]\s+(.*)/)) || (m = s.match(/^\d+[.)]\s+(.*)/))) {
+      const k = /^\d/.test(s) ? 'ol' : 'ul'; if (list !== k) { close(); out.push(`<${k}>`); list = k; } out.push(`<li>${inl(m[1])}</li>`);
+    } else if (!s || /^-{3,}$/.test(s)) { if (!s && list && /^\s*(\d+[.)]|[-*•])\s/.test(lines[i + 1] || '')) continue; close(); }
+    else { close(); out.push((m = s.match(/^#{1,6}\s+(.*)/)) ? `<p><b>${inl(m[1].replace(/\*\*/g, ''))}</b></p>` : `<p>${inl(s)}</p>`); }
+  }
+  close(); return out.join('');
+}
+function aiDraw() {
+  const box = $('#aiLog'); if (!box) return;
+  const ask = [aiL('এই মাসে কোন খাতে সবচেয়ে বেশি খরচ হয়েছে?', 'What did I spend the most on this month?'), aiL('গত মাসের একই সময়ের সাথে এই মাসের খরচ তুলনা করো', 'Compare this month’s spending with the same days last month'), aiL('এই মাসের একটা ছোট রিপোর্ট দাও', 'Give me a short report for this month')];
+  box.innerHTML = (AI.log.length ? '' : `<div>${aiL('আপনার আয়, খরচ বা রিপোর্ট নিয়ে প্রশ্ন করুন।', 'Ask about your income, spending or reports.')}</div><div class="ai-q">${ask.map(q => `<button type="button" class="btn btn-soft" data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><div class="small text-muted2">${aiL('প্রশ্নের জন্য দরকারি হিসাব ও লেনদেনের বিবরণ Google Gemini-তে যায় (Groq key বসালে Groq-এ)। Gemini-র ফ্রি প্ল্যানে Google এসব তথ্য নিজেদের প্রোডাক্ট উন্নত করতে ব্যবহার করতে পারে। AI কোনো রেকর্ড সেভ, বদল বা ডিলিট করতে পারে না।', 'The figures and entry details needed for your question go to Google Gemini (or to Groq, if a Groq key is set). On Gemini’s free plan Google may use this content to improve its products. The assistant cannot save, change or delete records.')}</div>`) +
+    AI.log.map((m, i) => m.me ? `<div class="ai-m me">${esc(m.text)}</div>` : `<div class="ai-m${m.err ? ' err' : ''}">${m.err ? esc(m.text) : aiHTML(m.text)}${m.draft ? `<button type="button" class="btn btn-primary mt-2" data-act="aiDraft" data-i="${i}">${aiL('ফর্ম খুলে দেখুন', 'Open the filled form')} (${bdt(m.draft.prefill.amount)})</button>` : ''}${m.sources && m.sources.length ? `<div class="small mt-2"><b>${aiL('সোর্স', 'Sources')}</b><ul>${m.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul></div>` : ''}${m.sugg ? `<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" title="Google Search" srcdoc="${esc('<base target="_blank">' + m.sugg)}"></iframe>` : ''}</div>`).join('') +
+    (AI.busy ? `<div class="ai-m ai-dots" role="status" aria-label="${aiL('উত্তর তৈরি হচ্ছে', 'Working on the answer')}"><i></i><i></i><i></i></div>` : '');
+  box.scrollTop = box.scrollHeight;
+  const b = $('#aiSend'); if (b) b.disabled = AI.busy;
+}
+function aiShell() {
+  const p = $('#aiPanel'); if (!p) return;
+  const draft = $('#aiText') ? $('#aiText').value : '';
+  p.innerHTML = `<div class="ai-head"><i class="bi bi-stars"></i><span class="me-auto">${aiL('AI অ্যাসিস্ট্যান্ট', 'AI assistant')}</span><button type="button" class="btn btn-soft btn-sm" data-act="aiClear">${aiL('নতুন চ্যাট', 'New chat')}</button><button type="button" class="btn btn-soft btn-icon" data-act="aiClose" aria-label="${aiL('বন্ধ করুন', 'Close')}"><i class="bi bi-x-lg"></i></button></div>
+    <div class="ai-log" id="aiLog" aria-live="polite"></div>
+    <form class="ai-foot" id="aiForm"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="aiWeb"${AI.web ? ' checked' : ''}><label class="form-check-label small" for="aiWeb">${aiL('ইন্টারনেটে রিসার্চ (শুধু প্রশ্নটা Google-এ যাবে, হিসাব যাবে না)', 'Research online (only your question goes to Google, not your records)')}</label></div>
+    <div class="d-flex gap-2 align-items-end"><textarea class="form-control" id="aiText" rows="2" maxlength="1500" aria-label="${aiL('আপনার প্রশ্ন', 'Your question')}" placeholder="${aiL('যেমন: পুকুরের পেছনে মোট কত খরচ?', 'e.g. How much have I spent on the pond?')}"></textarea><button type="submit" class="btn btn-primary" id="aiSend" style="min-height:44px" aria-label="${aiL('পাঠান', 'Send')}"><i class="bi bi-send"></i></button></div></form>`;
+  $('#aiText').value = draft;
+  $('#aiForm').addEventListener('submit', e => { e.preventDefault(); aiAsk($('#aiText').value); });
+  $('#aiText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && window.matchMedia('(min-width:768px)').matches) { e.preventDefault(); aiAsk($('#aiText').value); } });
+  $('#aiWeb').addEventListener('change', e => { AI.web = e.target.checked; });
+  aiDraw();
+}
+async function aiAsk(q) {
+  q = String(q || '').trim(); if (!q || AI.busy) return;
+  const gen = AI.gen, web = AI.web; let ans;
+  AI.busy = true; if ($('#aiText')) $('#aiText').value = '';
+  const work = web ? aiPost({ mode: 'research', question: q }).then(d => ({ text: d.content || aiL('কিছু পাওয়া যায়নি।', 'Nothing was found.'), sources: d.sources, sugg: d.suggestions })) : aiAnswer(q);
+  AI.log.push({ me: true, text: q, web }); aiDraw();
+  try { ans = await work; } catch (e) { console.error(e); ans = { err: true, text: e.message }; }
+  if (gen !== AI.gen) return;                                  // chat was cleared or the user logged out meanwhile
+  AI.busy = false; AI.log.push({ ...ans, web }); aiDraw();
+}
+function aiReset() { AI.gen++; AI.log = []; AI.busy = false; const p = $('#aiPanel'); if (p) { p.classList.add('d-none'); p.innerHTML = ''; } const f = $('#aiFab'); if (f) f.classList.remove('d-none'); }
+ACTIONS.aiOpen = () => { $('#aiPanel').classList.remove('d-none'); $('#aiFab').classList.add('d-none'); aiShell(); if (window.matchMedia('(min-width:768px)').matches) $('#aiText').focus(); };
+ACTIONS.aiClose = () => { $('#aiPanel').classList.add('d-none'); $('#aiFab').classList.remove('d-none'); $('#aiFab').focus(); };
+ACTIONS.aiClear = () => { AI.gen++; AI.log = []; AI.busy = false; aiDraw(); };
+ACTIONS.aiAsk = d => { AI.web = false; if ($('#aiWeb')) $('#aiWeb').checked = false; return aiAsk(d.q); };
+ACTIONS.aiDraft = d => { const x = AI.log[+d.i] && AI.log[+d.i].draft; if (x) (x.type === 'income' ? openIncomeForm : openExpenseForm)({ prefill: { ...x.prefill } }); };
+window.addEventListener('hashchange', () => { const p = $('#aiPanel'); if (p && !p.classList.contains('d-none')) aiShell(); });   // also fires on a language change
+
+/* =====================================================================
    12. AUTH, SESSION, ROUTER, BOOT
    ===================================================================== */
 const NAV = [
@@ -3067,7 +3250,7 @@ function attachFirebase(user) {
   COLS.forEach(c => unsubs.push(fs.onSnapshot(fs.collection(db, 'users', user.uid, c), snap => { D[c] = snap.docs.map(x => ({ id: x.id, ...x.data() })); dataChanged(); done(c); }, err => { console.error(err); toast(`Could not load ${c}: ${err.message}`, 'danger'); done(c); })));
   unsubs.push(fs.onSnapshot(fs.doc(db, 'users', user.uid, 'settings', 'main'), s => { State.settings = mergeSettings(s.exists() ? s.data() : {}); dataChanged(); done('__settings'); }, err => { console.error(err); toast('Could not load settings: ' + err.message, 'danger'); done('__settings'); }));
 }
-function endSession() { unsubs.forEach(u => { try { u(); } catch (e) { } }); unsubs = []; COLS.concat('attachments').forEach(c => D[c] = []); State.settings = mergeSettings({}); State.ready = false; State.user = null; State.mode = null; destroyCharts(); }
+function endSession() { unsubs.forEach(u => { try { u(); } catch (e) { } }); unsubs = []; COLS.concat('attachments').forEach(c => D[c] = []); State.settings = mergeSettings({}); State.ready = false; State.user = null; State.mode = null; destroyCharts(); aiReset(); }
 function startSession(user) { endSession(); State.mode = 'firebase'; State.user = { uid: user.uid, email: user.email, displayName: user.displayName }; showSplash(); attachFirebase(user); }
 ACTIONS.startDemo = () => { endSession(); State.mode = 'demo'; State.user = { uid: 'demo', email: 'demo@local', displayName: 'Demo user' }; try { const raw = localStorage.getItem(DEMO_KEY); if (raw) { const s = JSON.parse(raw); COLS.concat('attachments').forEach(c => D[c] = s.data?.[c] || []); State.settings = mergeSettings(s.settings); } } catch (e) { } dataChanged(); if (!location.hash) location.hash = '#/dashboard'; onReady(); };
 ACTIONS.logout = async () => { if (State.mode === 'firebase') { try { await FB.A.signOut(FB.auth); } catch (e) { toast(e.message, 'danger'); } } else { endSession(); showAuth(); } };
@@ -3090,7 +3273,7 @@ async function boot() {
   try { await initFirebase(cfg); FB.A.onAuthStateChanged(FB.auth, u => { if (u) startSession(u); else { if (State.mode !== 'demo') { endSession(); showAuth(); } } }); }
   catch (e) { console.error(e); showAuth(); authAlert('Could not load Firebase: ' + e.message + '. Check your internet connection and config, or try demo mode.'); }
 }
-window.MM = { UI, assetMoves, State, D, Eng, effectsOf, effectOps, buildIncomeSave, buildExpenseSave, buildTransferSave, buildAssetSave, buildLiabilitySave, buildLoanGivenSave, buildSavingsSave, currentTotals, nw, totalsFor, getRange, prevRange, ledger, Lc, commit, ACTIONS, expectedBalance, budgetStatus, nextOcc, boot, route, dueStatus, loanDueStatus, liabOutstanding, savingsBalance, sha256Hex, buildInsights, growthSeries, trendData, seedDefaults };
+window.MM = { UI, assetMoves, State, D, Eng, effectsOf, effectOps, buildIncomeSave, buildExpenseSave, buildTransferSave, buildAssetSave, buildLiabilitySave, buildLoanGivenSave, buildSavingsSave, currentTotals, nw, totalsFor, getRange, prevRange, ledger, Lc, commit, ACTIONS, expectedBalance, budgetStatus, nextOcc, boot, route, dueStatus, loanDueStatus, liabOutstanding, savingsBalance, sha256Hex, buildInsights, growthSeries, trendData, seedDefaults, AI_TOOLS, aiContext, aiHTML };
 boot();
 if ('serviceWorker' in navigator && location.protocol === 'https:') window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service worker not registered', e)); });
 })();
