@@ -15,6 +15,9 @@ const OWNER_HASH = 'd238e9c03d709796c3d7b3df3e0159ae37fb8698d6cbefa56a69b1e548e5
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const GROQ_MODELS = ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'];      // the second is used when the first is busy
+const GROQ_VOICE_URL = 'https://api.groq.com/openai/v1/audio/transcriptions';
+const VOICE_MODELS = ['whisper-large-v3', 'whisper-large-v3-turbo'];
+const MAX_AUDIO = 5e6;
 const GEMINI_CHAT_URL = 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
 const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];      // the second is used when the first is busy or its free limit is used up
 /* Free Google Search is offered with this model only */
@@ -153,12 +156,37 @@ async function research(body, env) {
   });
 }
 
+/* A short voice recording → Bengali text. The recording is passed on to Groq and not stored here. */
+async function transcribe(request, env) {
+  if (!env.GROQ_API_KEY) return fail('no_voice_key', 503);
+  if (+request.headers.get('Content-Length') > MAX_AUDIO) return fail('too_long', 413);
+  const type = request.headers.get('Content-Type').split(';')[0].trim(), audio = await request.arrayBuffer();
+  if (audio.byteLength > MAX_AUDIO) return fail('too_long', 413);
+  if (audio.byteLength < 800) return json({ text: '' });
+  const ext = { 'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/ogg': 'ogg', 'audio/mpeg': 'mp3', 'audio/wav': 'wav' }[type];
+  if (!ext) return fail('bad_request', 400);
+  let busy = false, wait = 60;
+  for (const model of VOICE_MODELS) {
+    const form = new FormData();
+    form.append('file', new Blob([audio], { type }), 'voice.' + ext);
+    form.append('model', model); form.append('language', 'bn'); form.append('temperature', '0'); form.append('response_format', 'json');
+    form.append('prompt', 'আজ মাছের খাবার কিনলাম ৭৮০ টাকা। এই মাসে পুকুর, মুরগি, কোয়েল আর গরুর পেছনে মোট কত খরচ হয়েছে?');
+    const r = await fetch(GROQ_VOICE_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + env.GROQ_API_KEY }, body: form });
+    if (r.ok) return json({ text: String((await r.json()).text || '').trim().slice(0, 1500) });
+    console.error('voice', model, r.status, (await r.text()).slice(0, 300));
+    if (r.status === 401 || r.status === 403) return fail('bad_key', 502);
+    if (r.status === 429) { busy = true; wait = Math.ceil(+r.headers.get('retry-after') || 60); }
+  }
+  return busy ? fail('busy', 429, { wait }) : fail('ai_failed', 502);
+}
+
 export async function handleAi(request, env) {
   if (request.method !== 'POST') return fail('method', 405);
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return fail('origin', 403);
   try {
     if (!await isOwner(request)) return fail('not_allowed', 403);
+    if (/^audio\//.test(request.headers.get('Content-Type') || '')) return await transcribe(request, env);
     const raw = await request.text();
     if (raw.length > MAX_BODY) return fail('too_long', 413);
     let body; try { body = JSON.parse(raw); } catch (e) { return fail('bad_request', 400); }

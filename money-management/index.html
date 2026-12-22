@@ -3100,15 +3100,16 @@ function aiContext() {
     ...BIZ.map(b => { const f = r => { const x = bizTotals(r, b.id); return `income ${N(x.income)}, expense ${N(x.expense)}, profit ${N(x.profit)}, margin ${x.margin === null ? 'n/a' : x.margin.toFixed(1) + '%'}`; }; return `Business ${b.name} (id ${b.id}): this month ${f({ from: ms, to: t })}; all time ${f(null)}`; }),
     `Expense categories: ${names('expense')}`, `Income categories: ${names('income')}`].join('\n');
 }
-async function aiPost(body) {
+async function aiPost(body, audio) {
   if (State.mode !== 'firebase' || !FB.auth || !FB.auth.currentUser) throw new Error(aiL('AI ব্যবহার করতে আপনার অ্যাকাউন্টে লগইন করুন। ডেমো মোডে এটি চলে না।', 'Log in to use the assistant. It does not run in demo mode.'));
   const token = await FB.auth.currentUser.getIdToken();
   let r, d;
-  try { r = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(body) }); d = await r.json(); }
+  try { r = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': audio ? audio.type : 'application/json', Authorization: 'Bearer ' + token }, body: audio || JSON.stringify(body) }); d = await r.json(); }
   catch (e) { throw new Error(aiL('AI-এর সাথে সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not reach the assistant. Check your connection and try again.')); }
   if (r.ok) return d;
   throw new Error({
     no_key: aiL('AI এখনো চালু হয়নি: Cloudflare-এ GROQ_API_KEY (বা GEMINI_API_KEY) বসাতে হবে।', 'The assistant is not switched on yet: add GROQ_API_KEY (or GEMINI_API_KEY) in Cloudflare.'),
+    no_voice_key: aiL('মোবাইলের ভয়েসের জন্য Cloudflare-এ GROQ_API_KEY লাগবে।', 'Recorded voice needs GROQ_API_KEY in Cloudflare.'),
     no_research_key: aiL('ইন্টারনেট রিসার্চ এখনো চালু হয়নি: Cloudflare-এ GEMINI_API_KEY বসাতে হবে।', 'Internet research is not switched on yet: add GEMINI_API_KEY in Cloudflare.'),
     no_research: aiL('আপনার Google key দিয়ে ফ্রি ইন্টারনেট রিসার্চ পাওয়া যাচ্ছে না। হিসাবের প্রশ্ন আগের মতোই চলবে।', 'Free internet research is not available for your Google key. Questions about your records still work.'),
     bad_key: aiL('API key কাজ করছে না। Cloudflare-এ key ঠিক আছে কি না দেখুন।', 'The API key was refused. Check it in Cloudflare.'),
@@ -3172,31 +3173,67 @@ function aiShell() {
   $('#aiWeb').addEventListener('change', e => { AI.web = e.target.checked; });
   aiDraw();
 }
-/* Voice typing with the browser's own speech service. It only fills the text box; the user reads it and presses Send. */
+/* Voice typing. First the browser's own speech service (free, live text). Where that is blocked or missing, which is common in
+   apps installed on a phone, the voice is recorded here and turned into text by Groq. Both only fill the text box; the user presses Send. */
 let aiRec = null;
+const AI_VOICE_KEY = 'mm_voice_rec', AI_REC_MAX = 60;
+const aiVoicePref = v => { try { if (v === undefined) return localStorage.getItem(AI_VOICE_KEY) === '1'; localStorage.setItem(AI_VOICE_KEY, '1'); } catch (e) { return false; } };
 function aiMicState(on, msg) {
   const b = $('#aiMic'), m = $('#aiMicMsg'); if (!b || !m) return;
   b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.querySelector('i').className = 'bi bi-' + (on ? 'stop-fill' : 'mic');
   m.textContent = msg || ''; m.classList.toggle('d-none', !msg);
 }
 function aiVoiceStop() { const r = aiRec; aiRec = null; if (r) { try { r.abort(); } catch (e) { } } aiMicState(false, ''); }
+function aiVoiceText(base, said) { const box = $('#aiText'); if (!box) return; box.value = [base, said].filter(Boolean).join(' ').slice(0, 1500); box.scrollTop = box.scrollHeight; }
+const aiCheckMsg = () => aiL('লেখাটা দেখে নিন, তারপর পাঠান।', 'Check the text, then press Send.');
+const aiQuietMsg = () => aiL('কিছু শোনা যায়নি। আবার মাইকে চেপে বলুন।', 'Nothing was heard. Press the microphone and try again.');
 ACTIONS.aiMic = () => {
   if (aiRec) { try { aiRec.stop(); } catch (e) { aiVoiceStop(); } return; }          // stop() still delivers the last words
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, box = $('#aiText');
-  if (!SR) return aiMicState(false, aiL('এই ব্রাউজারে ভয়েস টাইপিং নেই। Chrome-এ খুলুন, বা কিবোর্ডের মাইক ব্যবহার করুন।', 'This browser has no voice typing. Open the app in Chrome or use your keyboard’s microphone.'));
-  const r = new SR(), base = box.value.trim(); let err = '';
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  return SR && !aiVoicePref() ? aiListen(SR) : aiRecord();
+};
+function aiListen(SR) {
+  const r = new SR(), base = $('#aiText').value.trim(); let err = '', heard = false;
   r.lang = 'bn-BD'; r.interimResults = true; r.continuous = !/Android/i.test(navigator.userAgent);   // Android repeats words in continuous mode
-  r.onresult = e => { if (aiRec !== r) return; const said = [...e.results].map(x => x[0].transcript.trim()).filter(Boolean).join(' '); box.value = [base, said].filter(Boolean).join(' ').slice(0, 1500); box.scrollTop = box.scrollHeight; };
+  r.onresult = e => { if (aiRec !== r) return; heard = true; aiVoiceText(base, [...e.results].map(x => x[0].transcript.trim()).filter(Boolean).join(' ')); };
   r.onerror = e => { err = e.error; };
   r.onend = () => {
     if (aiRec !== r) return; aiRec = null;
-    aiMicState(false, { 'not-allowed': aiL('মাইকের অনুমতি নেই। ঠিকানার বাম পাশের চিহ্নে চেপে Microphone চালু করুন।', 'Microphone is blocked. Click the icon left of the address and allow Microphone.'), 'service-not-allowed': aiL('এই ব্রাউজারে ভয়েস টাইপিং বন্ধ আছে। Chrome-এ চেষ্টা করুন।', 'Voice typing is switched off in this browser. Try Chrome.'), 'audio-capture': aiL('কোনো মাইক পাওয়া যায়নি।', 'No microphone was found.'), 'no-speech': aiL('কিছু শোনা যায়নি। আবার মাইকে চেপে বলুন।', 'Nothing was heard. Press the microphone and try again.'), network: aiL('ভয়েস সেবার সাথে সংযোগ হয়নি। ইন্টারনেট দেখুন।', 'Could not reach the voice service. Check your connection.') }[err] || (box.value.trim() ? aiL('লেখাটা দেখে নিন, তারপর পাঠান।', 'Check the text, then press Send.') : ''));
-    if (box.value.trim() && window.matchMedia('(min-width:768px)').matches) box.focus();
+    if (!heard && err && !['no-speech', 'aborted'].includes(err)) { console.warn('speech service:', err); return aiRecord(); }
+    aiMicState(false, heard ? aiCheckMsg() : aiQuietMsg());
+    if (heard && window.matchMedia('(min-width:768px)').matches) $('#aiText').focus();
   };
   aiRec = r;
   try { r.start(); aiMicState(true, aiL('শুনছি… শেষ হলে আবার বাটনে চাপুন। (Chrome কণ্ঠটা Google-এ পাঠিয়ে লেখায় বদলায়।)', 'Listening… press the button again when done. (Chrome sends your voice to Google to turn it into text.)')); }
-  catch (e) { console.error(e); aiVoiceStop(); }
-};
+  catch (e) { console.error(e); aiRec = null; return aiRecord(); }
+}
+async function aiRecord() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) return aiMicState(false, aiL('এই ব্রাউজারে ভয়েস চলে না। Chrome-এ খুলুন, বা কিবোর্ডের মাইক ব্যবহার করুন।', 'Voice does not work in this browser. Use Chrome or your keyboard’s microphone.'));
+  const job = { dead: false, mr: null, stream: null, timer: 0, close() { clearInterval(this.timer); if (this.stream) this.stream.getTracks().forEach(t => t.stop()); }, abort() { this.dead = true; this.close(); }, stop() { if (this.mr && this.mr.state === 'recording') this.mr.stop(); else if (!this.mr) aiVoiceStop(); } };
+  aiRec = job; aiMicState(true, aiL('মাইক চালু হচ্ছে…', 'Starting the microphone…'));
+  try { job.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) {
+    if (job.dead) return; aiRec = null; console.warn('microphone:', e.name, e.message);
+    return aiMicState(false, { NotAllowedError: aiL('ফোন মাইক দিচ্ছে না। ফোনের Settings → Apps → Chrome → Permissions → Microphone → Allow করুন। অ্যাপটা ইনস্টল করা থাকলে Money অ্যাপের Permissions-এও দেখুন।', 'The phone is not giving the microphone. In phone Settings → Apps → Chrome → Permissions, allow Microphone. If the app is installed, check the Money app’s permissions too.'), NotFoundError: aiL('কোনো মাইক পাওয়া যায়নি।', 'No microphone was found.'), NotReadableError: aiL('মাইকটা অন্য অ্যাপ ব্যবহার করছে। কল বা রেকর্ডার বন্ধ করে আবার চেষ্টা করুন।', 'Another app is using the microphone. Close it and try again.') }[e.name] || aiL('মাইক চালু হয়নি: ', 'The microphone did not start: ') + e.name);
+  }
+  if (job.dead) return job.close();
+  aiVoicePref(true);                                                         // the recorder works here: use it straight away next time
+  const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t)), parts = [], t0 = Date.now(), mr = job.mr = new MediaRecorder(job.stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 32000 });
+  const tick = () => { const s = Math.floor((Date.now() - t0) / 1000); if (s >= AI_REC_MAX) return job.stop(); aiMicState(true, aiL(`রেকর্ড হচ্ছে ${s} সেকেন্ড… বলা শেষে লাল বাটনে চাপুন। (কণ্ঠটা Groq লেখায় বদলাবে।)`, `Recording ${s}s… press the red button when done. (Groq turns your voice into text.)`)); };
+  mr.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+  mr.onstop = async () => {
+    job.close(); if (job.dead) return;
+    if (Date.now() - t0 < 700 || !parts.length) { aiRec = null; return aiMicState(false, aiQuietMsg()); }
+    job.stop = () => aiVoiceStop();                                          // pressing again while waiting cancels
+    aiMicState(true, aiL('লেখায় বদলাচ্ছে…', 'Turning it into text…')); $('#aiMic').querySelector('i').className = 'bi bi-hourglass-split';
+    let said = '', msg = '';
+    try { const d = await aiPost(null, new Blob(parts, { type: (mr.mimeType || type || 'audio/webm').split(';')[0] })); said = d.text || ''; } catch (e) { msg = e.message; }
+    if (job.dead || aiRec !== job) return; aiRec = null;
+    if (said) aiVoiceText($('#aiText').value.trim(), said);
+    aiMicState(false, msg || (said ? aiCheckMsg() : aiQuietMsg()));
+  };
+  mr.start(); tick(); job.timer = setInterval(tick, 500);
+}
 async function aiAsk(q) {
   q = String(q || '').trim(); if (!q || AI.busy) return;
   aiVoiceStop();
