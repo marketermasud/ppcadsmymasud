@@ -2,12 +2,12 @@
    Caches only the app's own files and its libraries (the "app shell") so the app
    installs and opens fast. It never touches Firebase / Firestore requests, so your
    data always goes straight between the app and Firebase exactly as before. */
-const VERSION = 'mm-shell-v2';
+const VERSION = 'mm-shell-v3';
 const SHELL_HOSTS = ['cdn.jsdelivr.net', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 const isFirebaseSdk = u => u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/');
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(['./', 'manifest.webmanifest', 'icon-192.png'])).catch(() => { }).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(['./', 'manifest.webmanifest', 'app-icon-192.png'])).catch(() => { }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
