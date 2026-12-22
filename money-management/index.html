@@ -3121,13 +3121,17 @@ function aiContext() {
     ...BIZ.map(b => { const f = r => { const x = bizTotals(r, b.id); return `income ${N(x.income)}, expense ${N(x.expense)}, profit ${N(x.profit)}, margin ${x.margin === null ? 'n/a' : x.margin.toFixed(1) + '%'}`; }; return `Business ${b.name} (id ${b.id}): this month ${f({ from: ms, to: t })}; all time ${f(null)}`; }),
     `Expense categories: ${names('expense')}`, `Income categories: ${names('income')}`].join('\n');
 }
-async function aiPost(body, audio) {
+async function aiPost(body, audio, tries = 0) {
   if (State.mode !== 'firebase' || !FB.auth || !FB.auth.currentUser) throw new Error(aiL('AI ব্যবহার করতে আপনার অ্যাকাউন্টে লগইন করুন। ডেমো মোডে এটি চলে না।', 'Log in to use the assistant. It does not run in demo mode.'));
   const token = await FB.auth.currentUser.getIdToken();
   let r, d;
   try { r = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': audio ? audio.type : 'application/json', Authorization: 'Bearer ' + token }, body: audio || JSON.stringify(body) }); d = await r.json(); }
   catch (e) { throw new Error(aiL('AI-এর সাথে সংযোগ হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', 'Could not reach the assistant. Check your connection and try again.')); }
   if (r.ok) return d;
+  if (d.error === 'busy' && d.wait <= 30 && tries < 2) {                     // the free per-minute limit: wait quietly and send again
+    const gen = AI.gen; await new Promise(res => setTimeout(res, (d.wait + 1) * 1000));
+    if (gen === AI.gen) return aiPost(body, audio, tries + 1);
+  }
   throw new Error({
     no_key: aiL('AI এখনো চালু হয়নি: Cloudflare-এ GROQ_API_KEY (বা GEMINI_API_KEY) বসাতে হবে।', 'The assistant is not switched on yet: add GROQ_API_KEY (or GEMINI_API_KEY) in Cloudflare.'),
     no_voice_key: aiL('মোবাইলের ভয়েসের জন্য Cloudflare-এ GROQ_API_KEY লাগবে।', 'Recorded voice needs GROQ_API_KEY in Cloudflare.'),
