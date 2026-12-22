@@ -3041,7 +3041,24 @@ function aiFilter(a, from, to) {
   return Lc().filter(e => e.kind === kind && e.date >= from && e.date <= to && (!cat || e.category.toLowerCase() === cat) && (!a.business || (a.business === 'any' ? !!e.biz : e.biz === a.business)) && (!q || [e.desc, e.title, e.party, e.sub, e.category, e.source].join(' ').toLowerCase().includes(q)));
 }
 const aiSum = list => round2(list.reduce((t, e) => t + e.bdt, 0));
+/* Loans and dues, person by person. The figures come from the same functions as the Loans, Liabilities, Receivables and Payables pages. */
+const AI_DUES = { loans_given: ['loansGiven', 'person'], my_debts: ['liabilities', 'name'], receivables: ['receivables', 'person'], payables: ['payables', 'person'] };
+function aiDues(type) {
+  const [col, who] = AI_DUES[type], loan = type === 'loans_given' || type === 'my_debts', txt = (v, n) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, n) || undefined;
+  return D[col].map(r => {
+    const cur = r.currency || 'BDT', amount = +(loan ? r.originalAmount : r.amount) || 0, left = loan ? liabOutstanding(r) : Math.max(0, round2(amount - paidOf(r)));
+    return { person: txt(r[who], 60), with: type === 'my_debts' ? txt(r.party, 60) : undefined, amount: Eng.toBDT(amount, cur), repaid: Eng.toBDT(Math.max(0, round2(amount - left)), cur), outstanding: Eng.toBDT(left, cur), original_currency: cur === 'BDT' ? undefined : cur, date: r.startDate || undefined, due_date: r.dueDate || undefined, status: loan ? loanDueStatus(r) : dueStatus(r), note: txt(r.description, 80), repayments: (r.payments || []).slice(-6).map(p => ({ date: p.date, amount: Eng.toBDT(+p.amount || 0, cur) })) };
+  }).sort((a, b) => b.outstanding - a.outstanding);
+}
 const AI_TOOLS = {
+  get_loans(a) {
+    const q = String(a.person || '').trim().toLowerCase(), out = {};
+    (AI_DUES[a.type] ? [a.type] : Object.keys(AI_DUES)).forEach(k => {
+      const list = aiDues(k).filter(x => (!q || [x.person, x.with, x.note].join(' ').toLowerCase().includes(q)) && (a.status === 'open' ? x.status !== 'Paid' : a.status === 'paid' ? x.status === 'Paid' : true)), t = f => round2(list.reduce((n, x) => n + x[f], 0));
+      out[k] = { count: list.length, total_amount: t('amount'), total_repaid: t('repaid'), total_outstanding: t('outstanding'), entries: list.slice(0, 20) };
+    });
+    return out;
+  },
   query_transactions(a) {
     const from = aiDate(a.from, firstDate()), to = aiDate(a.to, today()), list = aiFilter(a, from, to), out = { from, to, kind: a.kind, total: aiSum(list), count: list.length };
     const key = { category: e => e.category, sub_category: e => e.sub, month: e => e.date.slice(0, 7), day: e => e.date, party: e => e.party, source: e => e.source, business: e => bizName(e.biz), business_type: e => e.bizType, account: e => acctName(e.accountId) }[a.group_by];
@@ -3093,10 +3110,14 @@ function aiContext() {
     const r = { from, to }, x = totalsFor(L, r), of = (k, f) => aiGroups(L.filter(e => e.kind === k && inRange(e, r)), f, n).map(g => `${g.name} ${N(g.total)}`).join('; ') || 'none';
     return `${label} (${from} to ${to}): income ${N(x.income)}, expense ${N(x.expense)}, balance ${N(x.savings)}\n  Expense by category: ${of('expense', e => e.category)}\n  Income by source: ${of('income', e => e.source || e.title)}`;
   };
+  const dues = (k, label) => { const o = aiDues(k).filter(x => x.status !== 'Paid'); return `${label}: ${o.length ? `total outstanding ${N(o.reduce((n, x) => n + x.outstanding, 0))} from ${o.length}: ` + o.slice(0, 12).map(x => `${x.person || 'no name'}${x.with ? ` (${x.with})` : ''} ${N(x.outstanding)}${x.repaid > 0 ? ` left of ${N(x.amount)}` : ''}, ${x.status}${x.date ? `, since ${x.date}` : ''}${x.due_date ? `, due ${x.due_date}` : ''}`).join('; ') + (o.length > 12 ? `; ${o.length - 12} more, call get_loans` : '') : 'none open'}`; };
+  const every = totalsFor(L, { from: firstDate(), to: t });
   const sm = totalsFor(L, { from: pf, to: same }), names = k => D.categories.filter(c => c.kind === k && c.active !== false).map(c => c.name).join(', ');
   return [`Today: ${t} (${new Date().toLocaleDateString('en-US', { weekday: 'long' })}). Records start ${firstDate()}.`,
     sec('This month so far', ms, t, 14), sec('Last month', pf, pe, 10),
     `Last month up to the same day (${pf} to ${same}): income ${N(sm.income)}, expense ${N(sm.expense)}`,
+    `All time (${firstDate()} to ${t}): income ${N(every.income)}, expense ${N(every.expense)}, balance ${N(every.savings)}`,
+    dues('loans_given', 'Loans given, still to be paid back to the owner'), dues('my_debts', "Owner's debts, still to pay"), dues('receivables', 'Receivables, still to collect'), dues('payables', 'Payables, still to pay'),
     ...BIZ.map(b => { const f = r => { const x = bizTotals(r, b.id); return `income ${N(x.income)}, expense ${N(x.expense)}, profit ${N(x.profit)}, margin ${x.margin === null ? 'n/a' : x.margin.toFixed(1) + '%'}`; }; return `Business ${b.name} (id ${b.id}): this month ${f({ from: ms, to: t })}; all time ${f(null)}`; }),
     `Expense categories: ${names('expense')}`, `Income categories: ${names('income')}`].join('\n');
 }
@@ -3110,7 +3131,7 @@ async function aiPost(body, audio) {
   throw new Error({
     no_key: aiL('AI এখনো চালু হয়নি: Cloudflare-এ GROQ_API_KEY (বা GEMINI_API_KEY) বসাতে হবে।', 'The assistant is not switched on yet: add GROQ_API_KEY (or GEMINI_API_KEY) in Cloudflare.'),
     no_voice_key: aiL('মোবাইলের ভয়েসের জন্য Cloudflare-এ GROQ_API_KEY লাগবে।', 'Recorded voice needs GROQ_API_KEY in Cloudflare.'),
-    no_research_key: aiL('ইন্টারনেট রিসার্চ এখনো চালু হয়নি: Cloudflare-এ GEMINI_API_KEY বসাতে হবে।', 'Internet research is not switched on yet: add GEMINI_API_KEY in Cloudflare.'),
+    no_research_key: aiL('ইন্টারনেট রিসার্চ এখনো চালু হয়নি: Cloudflare-এ GROQ_API_KEY (বা GEMINI_API_KEY) বসাতে হবে।', 'Internet research is not switched on yet: add GROQ_API_KEY (or GEMINI_API_KEY) in Cloudflare.'),
     no_research: aiL('আপনার Google key দিয়ে ফ্রি ইন্টারনেট রিসার্চ পাওয়া যাচ্ছে না। হিসাবের প্রশ্ন আগের মতোই চলবে।', 'Free internet research is not available for your Google key. Questions about your records still work.'),
     bad_key: aiL('API key কাজ করছে না। Cloudflare-এ key ঠিক আছে কি না দেখুন।', 'The API key was refused. Check it in Cloudflare.'),
     not_allowed: aiL('এই অ্যাকাউন্ট থেকে AI ব্যবহারের অনুমতি নেই।', 'This account is not allowed to use the assistant.'),
@@ -3152,7 +3173,7 @@ function aiHTML(text) {
 }
 function aiDraw() {
   const box = $('#aiLog'); if (!box) return;
-  const ask = [aiL('এই মাসে কোন খাতে সবচেয়ে বেশি খরচ হয়েছে?', 'What did I spend the most on this month?'), aiL('গত মাসের একই সময়ের সাথে এই মাসের খরচ তুলনা করো', 'Compare this month’s spending with the same days last month'), aiL('এই মাসের একটা ছোট রিপোর্ট দাও', 'Give me a short report for this month')];
+  const ask = [aiL('এই মাসে কোন খাতে সবচেয়ে বেশি খরচ হয়েছে?', 'What did I spend the most on this month?'), aiL('গত মাসের একই সময়ের সাথে এই মাসের খরচ তুলনা করো', 'Compare this month’s spending with the same days last month'), aiL('কার কাছে আমার কত টাকা লোন পাওনা আছে?', 'Who still owes me loan money?'), aiL('এই মাসের একটা ছোট রিপোর্ট দাও', 'Give me a short report for this month')];
   box.innerHTML = (AI.log.length ? '' : `<div>${aiL('আপনার আয়, খরচ বা রিপোর্ট নিয়ে প্রশ্ন করুন।', 'Ask about your income, spending or reports.')}</div><div class="ai-q">${ask.map(q => `<button type="button" class="btn btn-soft" data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><div class="small text-muted2">${aiL('প্রশ্নের জন্য দরকারি হিসাব ও লেনদেনের বিবরণ Google Gemini-তে যায় (Groq key বসালে Groq-এ)। Gemini-র ফ্রি প্ল্যানে Google এসব তথ্য নিজেদের প্রোডাক্ট উন্নত করতে ব্যবহার করতে পারে। AI কোনো রেকর্ড সেভ, বদল বা ডিলিট করতে পারে না।', 'The figures and entry details needed for your question go to Google Gemini (or to Groq, if a Groq key is set). On Gemini’s free plan Google may use this content to improve its products. The assistant cannot save, change or delete records.')}</div>`) +
     AI.log.map((m, i) => m.me ? `<div class="ai-m me">${esc(m.text)}</div>` : `<div class="ai-m${m.err ? ' err' : ''}">${m.err ? esc(m.text) : aiHTML(m.text)}${m.draft ? `<button type="button" class="btn btn-primary mt-2" data-act="aiDraft" data-i="${i}">${aiL('ফর্ম খুলে দেখুন', 'Open the filled form')} (${bdt(m.draft.prefill.amount)})</button>` : ''}${m.sources && m.sources.length ? `<div class="small mt-2"><b>${aiL('সোর্স', 'Sources')}</b><ul>${m.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join('')}</ul></div>` : ''}${m.sugg ? `<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" title="Google Search" srcdoc="${esc('<base target="_blank">' + m.sugg)}"></iframe>` : ''}</div>`).join('') +
     (AI.busy ? `<div class="ai-m ai-dots" role="status" aria-label="${aiL('উত্তর তৈরি হচ্ছে', 'Working on the answer')}"><i></i><i></i><i></i></div>` : '');
@@ -3165,7 +3186,7 @@ function aiShell() {
   const draft = $('#aiText') ? $('#aiText').value : '';
   p.innerHTML = `<div class="ai-head"><i class="bi bi-stars"></i><span class="me-auto">${aiL('AI অ্যাসিস্ট্যান্ট', 'AI assistant')}</span><button type="button" class="btn btn-soft btn-sm" data-act="aiClear">${aiL('নতুন চ্যাট', 'New chat')}</button><button type="button" class="btn btn-soft btn-icon" data-act="aiClose" aria-label="${aiL('বন্ধ করুন', 'Close')}"><i class="bi bi-x-lg"></i></button></div>
     <div class="ai-log" id="aiLog" aria-live="polite"></div>
-    <form class="ai-foot" id="aiForm"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="aiWeb"${AI.web ? ' checked' : ''}><label class="form-check-label small" for="aiWeb">${aiL('ইন্টারনেটে রিসার্চ (শুধু প্রশ্নটা Google-এ যাবে, হিসাব যাবে না)', 'Research online (only your question goes to Google, not your records)')}</label></div>
+    <form class="ai-foot" id="aiForm"><div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="aiWeb"${AI.web ? ' checked' : ''}><label class="form-check-label small" for="aiWeb">${aiL('ইন্টারনেটে রিসার্চ (শুধু প্রশ্নটা যাবে, হিসাব যাবে না)', 'Research online (only your question is sent, not your records)')}</label></div>
     <div class="d-flex gap-2 align-items-end"><textarea class="form-control" id="aiText" rows="2" maxlength="1500" aria-label="${aiL('আপনার প্রশ্ন', 'Your question')}" placeholder="${aiL('যেমন: পুকুরের পেছনে মোট কত খরচ?', 'e.g. How much have I spent on the pond?')}"></textarea><button type="button" class="btn btn-soft ai-mic" id="aiMic" data-act="aiMic" aria-pressed="false" style="min-height:44px;min-width:44px" aria-label="${aiL('ভয়েস দিয়ে লিখুন', 'Type by voice')}" title="${aiL('ভয়েস দিয়ে লিখুন', 'Type by voice')}"><i class="bi bi-mic"></i></button><button type="submit" class="btn btn-primary" id="aiSend" style="min-height:44px" aria-label="${aiL('পাঠান', 'Send')}"><i class="bi bi-send"></i></button></div><div class="small mt-1 text-muted2 d-none" id="aiMicMsg" role="status"></div></form>`;
   $('#aiText').value = draft;
   $('#aiForm').addEventListener('submit', e => { e.preventDefault(); aiAsk($('#aiText').value); });
@@ -3239,11 +3260,13 @@ async function aiAsk(q) {
   aiVoiceStop();
   const gen = AI.gen, web = AI.web; let ans;
   AI.busy = true; if ($('#aiText')) $('#aiText').value = '';
-  const work = web ? aiPost({ mode: 'research', question: q }).then(d => ({ text: d.content || aiL('কিছু পাওয়া যায়নি।', 'Nothing was found.'), sources: d.sources, sugg: d.suggestions })) : aiAnswer(q);
-  AI.log.push({ me: true, text: q, web }); aiDraw();
+  const work = web ? aiPost({ mode: 'research', question: q }).then(d => d.own_records ? aiAnswer(q).then(a => ({ ...a, own: true })) : ({ text: d.content || aiL('কিছু পাওয়া যায়নি।', 'Nothing was found.'), sources: d.sources, sugg: d.suggestions })) : aiAnswer(q);
+  const mine = { me: true, text: q, web };
+  AI.log.push(mine); aiDraw();
   try { ans = await work; } catch (e) { console.error(e); ans = { err: true, text: e.message }; }
   if (gen !== AI.gen) return;                                  // chat was cleared or the user logged out meanwhile
-  AI.busy = false; AI.log.push({ ...ans, web }); aiDraw();
+  if (ans.own) mine.web = false;                                // it was about the records, so it stays part of the chat
+  AI.busy = false; AI.log.push({ ...ans, web: web && !ans.own }); aiDraw();
 }
 function aiReset() { aiVoiceStop(); AI.gen++; AI.log = []; AI.busy = false; const p = $('#aiPanel'); if (p) { p.classList.add('d-none'); p.innerHTML = ''; } const f = $('#aiFab'); if (f) f.classList.remove('d-none'); }
 ACTIONS.aiOpen = () => { $('#aiPanel').classList.remove('d-none'); $('#aiFab').classList.add('d-none'); aiShell(); if (window.matchMedia('(min-width:768px)').matches) $('#aiText').focus(); };
