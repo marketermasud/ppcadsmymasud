@@ -3053,7 +3053,7 @@ function aiDues(type) {
 const AI_TOOLS = {
   get_loans(a) {
     const q = String(a.person || '').trim().toLowerCase(), out = {};
-    (AI_DUES[a.type] ? [a.type] : Object.keys(AI_DUES)).forEach(k => {
+    ({ they_owe_me: ['loans_given', 'receivables'], i_owe: ['my_debts', 'payables'] }[a.direction] || Object.keys(AI_DUES)).forEach(k => {      // always both lists of a side: people call either one a loan
       const list = aiDues(k).filter(x => (!q || [x.person, x.with, x.note].join(' ').toLowerCase().includes(q)) && (a.status === 'open' ? x.status !== 'Paid' : a.status === 'paid' ? x.status === 'Paid' : true)), t = f => round2(list.reduce((n, x) => n + x[f], 0));
       out[k] = { count: list.length, total_amount: t('amount'), total_repaid: t('repaid'), total_outstanding: t('outstanding'), entries: list.slice(0, 20) };
     });
@@ -3117,7 +3117,7 @@ function aiContext() {
     sec('This month so far', ms, t, 14), sec('Last month', pf, pe, 10),
     `Last month up to the same day (${pf} to ${same}): income ${N(sm.income)}, expense ${N(sm.expense)}`,
     `All time (${firstDate()} to ${t}): income ${N(every.income)}, expense ${N(every.expense)}, balance ${N(every.savings)}`,
-    dues('loans_given', 'Loans given, still to be paid back to the owner'), dues('my_debts', "Owner's debts, still to pay"), dues('receivables', 'Receivables, still to collect'), dues('payables', 'Payables, still to pay'),
+    dues('loans_given', 'THEY OWE THE OWNER - Loans given (pending, not returned yet)'), dues('my_debts', "THE OWNER OWES - his debts"), dues('receivables', 'THEY OWE THE OWNER - Receivables'), dues('payables', 'THE OWNER OWES - Payables'),
     ...BIZ.map(b => { const f = r => { const x = bizTotals(r, b.id); return `income ${N(x.income)}, expense ${N(x.expense)}, profit ${N(x.profit)}, margin ${x.margin === null ? 'n/a' : x.margin.toFixed(1) + '%'}`; }; return `Business ${b.name} (id ${b.id}): this month ${f({ from: ms, to: t })}; all time ${f(null)}`; }),
     `Expense categories: ${names('expense')}`, `Income categories: ${names('income')}`].join('\n');
 }
